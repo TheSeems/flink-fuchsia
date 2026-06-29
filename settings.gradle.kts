@@ -1,0 +1,14 @@
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+rootProject.name = "fuchsia"
+
+// Aggregator root. Modules:
+//   fuchsia-spi   — the dependency-free plugin API (FuchsiaAuthorizer & friends) plugin authors compile against.
+//   fuchsia-core  — the gate (Netty handler + endpoints) and the bundled Svelte SPA; the deployable UI jar.
+//   plugins/*     — drop-in plugin jars, each its own module:
+//                     fuchsia-default-auth      (token authorizer + its UI; bundled into the core jar by default)
+//                     fuchsia-auth-unrestricted (standalone: grants full access — drop in lib/ to bypass auth)
+//                     fuchsia-example-plugin    (standalone: a runtime-loaded UI plugin reference impl)
+include(":fuchsia-spi", ":fuchsia-core")
+include(":plugins:fuchsia-default-auth", ":plugins:fuchsia-auth-unrestricted", ":plugins:fuchsia-example-plugin")
