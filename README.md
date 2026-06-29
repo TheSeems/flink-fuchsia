@@ -1,0 +1,73 @@
+# Fuchsia
+
+A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
+no Flink fork required.
+
+Flink's built-in dashboard has no authentication or authorization: anyone who can reach the JobManager
+REST port can cancel jobs, trigger savepoints, and read everything. Fuchsia closes that gap. Drop its
+jar into a cluster's `lib/`, and on startup it installs a handler into the JobManager's existing Netty
+REST pipeline that **gates every request through a pluggable authorizer**, serves a refreshed Svelte UI
+that respects per-user permissions, and **forwards allowed traffic to Flink's own REST API unchanged**.
+
+## Highlights
+
+- **RBAC for Flink** — authentication + per-operation permissions (view / logs / cancel / stop /
+  savepoint / rescale / submit / admin), enforced at the gate.
+- **No fork, no sidecar** — registers via Flink's `InboundChannelHandlerFactory` SPI; nothing in Flink
+  is patched. Just JARs in `lib/`.
+- **Pluggable auth** — wire in LDAP, OIDC/JWT, a session cookie, or OPA by implementing one
+  dependency-free interface. A token authorizer works out of the box.
+- **Extensible UI** — add dashboard sections at runtime from your own jar, no SPA rebuild.
+- **Lightweight** — Flink already provides Netty/Jackson, so the jar stays small (~260 KB).
+
+## Quick start
+
+Requirements: JDK 21 (toolchain), Node 18+ (for the bundled frontend build), an Apache Flink 1.20.x
+cluster.
+
+```bash
+# Build the deployable UI jar (the Svelte SPA is built and packed automatically).
+./gradlew jar
+# → fuchsia-core/build/libs/fuchsia-core-1.0-SNAPSHOT.jar
+
+# Deploy: copy the jar into your Flink distribution and restart.
+cp fuchsia-core/build/libs/fuchsia-core-*.jar "$FLINK_HOME/lib/"
+"$FLINK_HOME/bin/stop-cluster.sh" && "$FLINK_HOME/bin/start-cluster.sh"
+
+# Open the JobManager REST port (default :8081). The default token authorizer logs a security
+# token at startup; paste it via the account menu to unlock admin. Anonymous access is read-only.
+```
+
+Frontend-only development (hot reload against a running cluster):
+
+```bash
+cd fuchsia-core/frontend && npm install && npm run dev   # Vite on :5173, proxies API to :8081
+```
+
+## How it works
+
+```
+Browser ──▶ JobManager :8081 (Netty REST)
+                 │
+                 ▼
+        FuchsiaGateHandler ──▶ authenticate + authorize (FuchsiaAuthorizer)
+                 ├─ /fuchsia/*      → Fuchsia endpoints (SPA, identity, plugins)
+                 └─ allowed Flink   → forwarded to Flink's REST API, unchanged
+```
+
+| Module | Role |
+| --- | --- |
+| `fuchsia-spi` | Dependency-free plugin API (`FuchsiaAuthorizer` & friends). |
+| `fuchsia-core` | The gate, endpoints, and the bundled Svelte SPA — the deployable jar. |
+| `plugins/fuchsia-default-auth` | Token authorizer + its UI (bundled into the core jar). |
+| `plugins/fuchsia-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth). |
+| `plugins/fuchsia-example-plugin` | Reference runtime-loaded UI plugin. |
+
+## Writing plugins
+
+Three extension seams — custom **authorization**, runtime **UI extensions**, and built-in frontend
+modules — are documented with step-by-step recipes in **[AGENTS.md](./AGENTS.md#writing-a-plugin)**.
+
+## License
+
+TODO: choose a license before any public release.
