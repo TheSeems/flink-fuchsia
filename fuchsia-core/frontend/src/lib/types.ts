@@ -1,5 +1,5 @@
-// Domain model for the Fuchsia UI. Deliberately decoupled from Flink's REST shapes —
-// the Kotlin backend maps Flink's internal gateway data onto these and serves them at /api.
+// Domain model for the Fuchsia UI, decoupled from Flink's REST shapes. `api.ts` maps Flink's
+// responses onto these stable types so components never touch the wire format.
 
 export type JobStatus =
   | "RUNNING"

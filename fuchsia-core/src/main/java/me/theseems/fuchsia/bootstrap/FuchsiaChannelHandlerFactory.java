@@ -10,20 +10,20 @@ import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.runtime.io.network.netty.InboundChannelHandlerFactory;
 import org.apache.flink.shaded.netty4.io.netty.channel.ChannelHandler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Zero-config auto-start hook. Flink's REST server (JobManager-only) discovers this factory via
- * ServiceLoader and calls {@link #createHandler} per connection; we return a {@link FuchsiaGateHandler}
- * that reskins the dashboard and gates every REST request. Drop the JAR in lib/ and the UI becomes
- * Fuchsia, RBAC included.
- *
- * The authorizer is itself discovered via ServiceLoader: a real authorizer (any {@link FuchsiaAuthorizer}
- * not marked {@link FallbackAuthorizer}) wins; otherwise the bundled default (the token authorizer,
- * marked as a fallback) is used; if none is present at all, requests are denied.
+ * Zero-config auto-start hook. Flink's REST server discovers this factory via ServiceLoader and calls
+ * {@link #createHandler} per connection; we return a {@link FuchsiaGateHandler} that reskins the
+ * dashboard and gates every REST request. Drop the JAR in lib/ and the UI becomes Fuchsia, RBAC
+ * included. The active {@link FuchsiaAuthorizer} is itself chosen via ServiceLoader (see below).
  *
  * Registered in META-INF/services/org.apache.flink.runtime.io.network.netty.InboundChannelHandlerFactory.
  */
 public final class FuchsiaChannelHandlerFactory implements InboundChannelHandlerFactory {
+
+    private static final Logger LOG = LoggerFactory.getLogger(FuchsiaChannelHandlerFactory.class);
 
     private static volatile FuchsiaComponents components;
 
@@ -58,13 +58,13 @@ public final class FuchsiaChannelHandlerFactory implements InboundChannelHandler
                         .or(() -> providers.stream().filter(p -> isFallback(p.type())).findFirst());
 
         if (chosen.isEmpty()) {
-            System.out.println("[fuchsia] WARNING: no FuchsiaAuthorizer on the classpath — denying all requests. "
+            LOG.warn("No FuchsiaAuthorizer on the classpath — denying all requests. "
                     + "Bundle the default-auth module or provide your own FuchsiaAuthorizer in lib/.");
             return new DenyAllAuthorizer();
         }
         FuchsiaAuthorizer authorizer = chosen.get().get();
         boolean fallback = authorizer instanceof FallbackAuthorizer;
-        System.out.println("[fuchsia] authorizer: " + authorizer.name() + (fallback ? " (default fallback)" : ""));
+        LOG.info("Authorizer: {}{}", authorizer.name(), fallback ? " (default fallback)" : "");
         return authorizer;
     }
 

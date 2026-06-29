@@ -3,13 +3,13 @@ package me.theseems.fuchsia.spi;
 import java.util.Map;
 
 /**
- * The Fuchsia authorization SPI — the extension point that gives Flink the permission model it lacks.
- * Operators ship their own implementation (LDAP, OIDC/JWT, OPA) as a JAR in lib/, discovered via
- * ServiceLoader. Dependency-free (no Flink/Netty types) so implementer JARs depend only on this.
+ * The Fuchsia authorization SPI — the permission model Flink lacks. Ship an implementation (LDAP,
+ * OIDC/JWT, OPA) as a JAR in lib/; it's discovered via ServiceLoader. Dependency-free, so implementer
+ * JARs depend only on this.
  * <p>
- * CONTRACT: {@link #authenticate} / {@link #authorize} run on Flink's Netty event loop — they MUST be
- * fast and non-blocking (validate locally, refresh remote state in the background). Fuchsia caches the
- * result per connection, so the cost is per credential-set, not per request.
+ * CONTRACT: {@link #authenticate} and {@link #authorize} run on Flink's Netty event loop, so they MUST
+ * be fast and non-blocking (validate locally, refresh remote state in the background). Results are
+ * cached per connection — the cost is per credential-set, not per request.
  */
 public interface FuchsiaAuthorizer {
 
@@ -20,11 +20,9 @@ public interface FuchsiaAuthorizer {
 
     /**
      * Resolve the caller from request headers; return {@link Principal#ANONYMOUS} if none. Headers are
-     * lower-cased and include {@code cookie} and {@code authorization} — so this is where custom auth
-     * plugs in: validate a same-domain session cookie, a bearer token (e.g. one a frontend intranet
-     * module derived from a cookie and sent on every request), or an SSO assertion, and map it to a
-     * {@link Principal}. Gated requests are then forwarded to Flink's own REST API unchanged, so the
-     * full Flink API stays available behind whatever auth you implement here.
+     * lower-cased and include {@code cookie} and {@code authorization} — validate a session cookie,
+     * bearer token, or SSO assertion and map it to a {@link Principal}. This is the seam where custom
+     * auth plugs in.
      */
     Principal authenticate(Map<String, String> headers, String path);
 

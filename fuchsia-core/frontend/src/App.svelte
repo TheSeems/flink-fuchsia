@@ -48,7 +48,7 @@
   let railDrag: { startX: number; startW: number } | null = null;
 
   // Non-reactive sequencing guards: drop stale/overlapping responses so a slow poll can't overwrite
-  // fresh data or paint the wrong persona.
+  // fresh data or paint a stale user.
   let clusterGen = 0;
   let detailGen = 0;
   let clusterBusy = false;
@@ -75,7 +75,7 @@
         api.jmConfig(id),
         api.jobs(id),
       ]);
-      if (gen !== clusterGen || current?.user !== id.user) return; // stale or persona changed
+      if (gen !== clusterGen || current?.user !== id.user) return; // stale or user changed
       overview = ov;
       tms = t;
       config = c;
@@ -124,8 +124,8 @@
     bootstrap();
   });
 
-  // Cluster poll — re-runs on persona change and each tick. Doesn't read selectedId, so selecting a
-  // job won't re-fetch the whole cluster.
+  // Cluster poll — re-runs when the user changes and each tick. Doesn't read selectedId, so selecting
+  // a job won't re-fetch the whole cluster.
   $effect(() => {
     pollTick;
     const id = current;

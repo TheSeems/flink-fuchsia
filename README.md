@@ -1,7 +1,11 @@
 # Fuchsia
 
+[![CI](https://github.com/TheSeems/fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/fuchsia/actions/workflows/ci.yml)
+
 A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
 no Flink fork required.
+
+![Live job graph](docs/screenshots/job-dag.png)
 
 Flink's built-in dashboard has no authentication or authorization: anyone who can reach the JobManager
 REST port can cancel jobs, trigger savepoints, and read everything. Fuchsia closes that gap. Drop its
@@ -19,6 +23,17 @@ that respects per-user permissions, and **forwards allowed traffic to Flink's ow
   dependency-free interface. A token authorizer works out of the box.
 - **Extensible UI** — add dashboard sections at runtime from your own jar, no SPA rebuild.
 - **Lightweight** — Flink already provides Netty/Jackson, so the jar stays small (~260 KB).
+
+## Screenshots
+
+| Cluster overview | Task Managers |
+| --- | --- |
+| [![Cluster overview](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Task Managers](docs/screenshots/taskmanagers.png)](docs/screenshots/taskmanagers.png) |
+| **Job Manager** | **Job graph (dark theme)** |
+| [![Job Manager](docs/screenshots/jobmanager.png)](docs/screenshots/jobmanager.png) | [![Job graph, dark theme](docs/screenshots/job-dag-dark.png)](docs/screenshots/job-dag-dark.png) |
+
+The job graph shades each operator by live load — green flow when healthy, reddening as it gets busy,
+graying under backpressure — and ships in both light and dark themes.
 
 ## Quick start
 

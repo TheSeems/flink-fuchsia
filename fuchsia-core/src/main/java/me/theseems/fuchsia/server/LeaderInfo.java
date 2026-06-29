@@ -10,16 +10,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Live leadership, read from Flink's HA backend (ZooKeeper / Kubernetes) rather than assumed.
+ * Live leadership, read from Flink's HA backend (ZooKeeper / Kubernetes) rather than assumed —
+ * Fuchsia's handler runs in <em>every</em> JobManager, so it can't just claim to lead. A leader
+ * retriever pushes us the current leader's REST address (and again on each failover); we compare it to
+ * this node's for {@link #isLeader()}. Standalone (no HA) reports the configured address and so reads
+ * as leader.
  *
- * <p>Fuchsia's handler runs in <em>every</em> JobManager, so it can't just claim leadership. A
- * client-side leader retriever for the cluster REST endpoint pushes us the current leader's address
- * (and again on each failover); we compare it to this node's REST endpoint for {@link #isLeader()}.
- * Standalone (no HA) reports the configured address, so this node correctly reads as leader.
- *
- * <p>Started on a daemon thread since creating the HA client can touch ZK/K8s and must not block the
- * Netty event loop. Until the first notification — or if HA setup fails — we fall back to "this node
- * leads". {@code leaderAddress} is volatile so {@link ClusterEndpoint} can poll it without blocking.
+ * <p>Set up on a daemon thread because building the HA client can touch ZK/K8s and must not block the
+ * Netty event loop. Until the first notification — or if HA setup fails — we assume this node leads.
+ * {@code leaderAddress} is volatile so {@link ClusterEndpoint} can poll it without blocking.
  */
 public final class LeaderInfo {
 
