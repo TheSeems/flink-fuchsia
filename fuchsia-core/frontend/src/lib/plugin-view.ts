@@ -22,8 +22,8 @@ export interface IframeView {
 }
 
 export interface LinkView {
-  /** An external URL. Selecting the nav entry opens it in a new tab (with an ↗ indicator) instead of
-   *  rendering — for dashboards behind their own SSO that can't be framed (e.g. Monium logs). */
+  /** An external URL. Selecting the nav entry opens it in a new tab (with an ↗ indicator) instead
+   *  of rendering — for dashboards behind their own SSO that can't be framed. */
   href: string;
 }
 

@@ -11,9 +11,8 @@ export interface AuthProvider {
    */
   currentIdentity(): Promise<Identity>;
   /**
-   * Credentials attached to EVERY gated request (Fuchsia's `/fuchsia/*` and the forwarded Flink REST
-   * API alike) — e.g. a bearer token a matching backend `FuchsiaAuthorizer` validates. `actingUser`
-   * is the demo persona, if any.
+   * Credentials attached to every gated request — Fuchsia's `/fuchsia/*` and the forwarded Flink
+   * REST API alike — e.g. a bearer token a matching backend `FuchsiaAuthorizer` validates.
    */
   authHeaders(actingUser?: string): Record<string, string>;
 }
@@ -22,5 +21,5 @@ export interface AuthProvider {
 export const defaultAuthProvider: AuthProvider = {
   name: "server",
   currentIdentity: () => api.me(),
-  authHeaders: (actingUser) => (actingUser ? { "X-Fuchsia-User": actingUser } : {}),
+  authHeaders: (actingUser): Record<string, string> => (actingUser ? { "X-Fuchsia-User": actingUser } : {}),
 };

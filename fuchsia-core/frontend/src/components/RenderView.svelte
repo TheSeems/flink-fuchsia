@@ -51,9 +51,8 @@
 </script>
 
 {#if isIframeView(view)}
-  <!-- Sandbox the plugin view, granting what embedded apps need: scripts + same-origin (run JS, call
-       the gated API), forms (native submits), popups + escape-sandbox (open an unsandboxed tab when a
-       site refuses framing, e.g. an SSO redirect). -->
+  <!-- Sandbox the plugin view, granting only what embedded apps need: scripts + same-origin to call
+       the gated API, forms, and popups (incl. escape-sandbox, for an SSO redirect that refuses framing). -->
   <iframe
     bind:this={frame}
     class="plugin-frame"
