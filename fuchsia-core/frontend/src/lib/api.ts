@@ -1,6 +1,6 @@
 // Adapter over Flink's own REST API (gated by Fuchsia's authorization handler at the same origin)
 // plus the tiny /fuchsia identity surface. All Flink-shape coupling lives here; components consume
-// our stable types. The acting persona is sent as X-Fuchsia-User so the server enforces RBAC.
+// our stable types.
 import { activeProvider } from "./auth-registry.svelte";
 import type {
   CheckpointsInfo,
@@ -10,6 +10,7 @@ import type {
   ExceptionsInfo,
   Identity,
   JobDetail,
+  JobStatus,
   JobSummary,
   TaskManager,
   Vertex,
@@ -17,7 +18,7 @@ import type {
 
 function headers(user?: string): Record<string, string> {
   // Credentials come from the active auth provider, so custom auth (SSO / cookie token / …) flows to
-  // both Fuchsia's endpoints and the forwarded Flink REST API. Default sends the demo persona header.
+  // both Fuchsia's endpoints and the forwarded Flink REST API.
   return { Accept: "application/json", ...activeProvider().authHeaders(user) };
 }
 async function get<T>(path: string, user?: string): Promise<T> {
@@ -33,8 +34,8 @@ function num(x: unknown): number {
   return Number.isFinite(n) ? n : 0;
 }
 
-function mapState(s: string): string {
-  return ({ CANCELLING: "CANCELED", FAILING: "FAILED", RECONCILING: "RESTARTING", INITIALIZING: "CREATED" } as Record<string, string>)[s] ?? s;
+function mapState(s: string): JobStatus {
+  return (({ CANCELLING: "CANCELED", FAILING: "FAILED", RECONCILING: "RESTARTING", INITIALIZING: "CREATED" } as Record<string, string>)[s] ?? s) as JobStatus;
 }
 
 // Flink is inconsistent about subtask-count key casing: /jobs/overview emits lowercase ({running: 66}),
@@ -181,6 +182,7 @@ export const api = {
       durationMs: d.duration ?? 0,
       parallelism: Math.max(0, ...vertices.map((v) => v.parallelism)),
       recordsPerSec,
+      tasks: upperTasks(d["status-counts"]),
       vertices,
       checkpoint,
     };

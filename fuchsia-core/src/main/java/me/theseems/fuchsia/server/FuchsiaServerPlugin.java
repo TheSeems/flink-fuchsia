@@ -7,8 +7,7 @@ import java.util.List;
  * (register in {@code META-INF/services/me.theseems.fuchsia.server.FuchsiaServerPlugin}) — the same
  * drop-in model as {@link me.theseems.fuchsia.spi.FuchsiaAuthorizer}.
  *
- * A plugin gets a URL namespace at <b>{@code /fuchsia/ext/<id>/}</b> (mirrors Jenkins'
- * {@code /plugin/<name>/} and Grafana's {@code /public/plugins/<id>/}). Bundle your frontend under a
+ * A plugin gets a URL namespace at <b>{@code /fuchsia/ext/<id>/}</b>. Bundle your frontend under a
  * classpath dir and point {@link #assetRoot()} at it — the host serves the files; you don't write a
  * handler. List the ES modules the SPA should import via {@link #frontendModules()} (each registers
  * itself through {@code window.Fuchsia}). For dynamic server behaviour, add {@link #endpoints}.

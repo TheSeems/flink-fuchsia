@@ -11,18 +11,19 @@ import me.theseems.fuchsia.spi.FallbackAuthorizer;
 import me.theseems.fuchsia.spi.FlinkOperation;
 import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
 import me.theseems.fuchsia.spi.Principal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Zero-config default authorizer, à la Spring Security's generated password. When no
- * {@link FuchsiaAuthorizer} is supplied in lib/, Fuchsia falls back to this:
- *  - mints a random admin token at startup and prints it to the logs,
- *  - lets anonymous callers READ the cluster (every "view" endpoint; no logs, no mutations),
- *  - grants full admin to any caller presenting the token (Bearer header or X-Fuchsia-Token).
- *
- * It is a safe, useful default — drop the JAR in lib/ and you get a read-only dashboard plus a
- * token-gated admin — but replace it with a real authorizer (SSO/LDAP/OIDC) for production.
+ * Zero-config default authorizer, à la Spring Security's generated password — used when no other
+ * {@link FuchsiaAuthorizer} is in lib/. It mints a random admin token at startup and logs it, lets
+ * anonymous callers read the cluster (no logs, no mutations), and grants admin to anyone presenting
+ * the token (Bearer header or X-Fuchsia-Token). A safe starting point; swap in a real authorizer
+ * (SSO/LDAP/OIDC) for production.
  */
 public final class TokenAuthorizer implements FuchsiaAuthorizer, FallbackAuthorizer {
+
+    private static final Logger LOG = LoggerFactory.getLogger(TokenAuthorizer.class);
 
     private static final Set<String> ANON_PERMS = Set.of("view");
     private static final Set<String> ADMIN_PERMS =
@@ -123,16 +124,20 @@ public final class TokenAuthorizer implements FuchsiaAuthorizer, FallbackAuthori
 
     private static void banner(String token) {
         String line = "=".repeat(72);
-        System.out.println(
+        // WARN: this only fires when no real authorizer is installed, so the cluster is running on the
+        // insecure built-in default — worth surfacing prominently. The token is the credential the
+        // operator needs to unlock admin, à la Spring Security's generated password.
+        LOG.warn(
                 "\n" + line + "\n"
-                        + "[fuchsia] No FuchsiaAuthorizer found in lib/ — using the built-in token authorizer.\n"
-                        + "[fuchsia] Anonymous users get READ-ONLY cluster access. To unlock admin actions,\n"
-                        + "[fuchsia] sign in via the UI (it prompts for a token) with:\n"
-                        + "[fuchsia]\n"
-                        + "[fuchsia]     Security token: " + token + "\n"
-                        + "[fuchsia]\n"
-                        + "[fuchsia] Generated for this JobManager session. Provide your own FuchsiaAuthorizer\n"
-                        + "[fuchsia] in lib/ for real authentication.\n"
-                        + line + "\n");
+                        + "No FuchsiaAuthorizer found in lib/ — using the built-in token authorizer.\n"
+                        + "Anonymous users get READ-ONLY cluster access. To unlock admin actions,\n"
+                        + "sign in via the UI (it prompts for a token) with:\n"
+                        + "\n"
+                        + "    Security token: {}\n"
+                        + "\n"
+                        + "Generated for this JobManager session. Provide your own FuchsiaAuthorizer\n"
+                        + "in lib/ for real authentication.\n"
+                        + line,
+                token);
     }
 }

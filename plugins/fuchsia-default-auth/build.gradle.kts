@@ -7,8 +7,14 @@ plugins {
 
 group = "me.theseems.fuchsia"
 
+repositories {
+    mavenCentral()
+}
+
 dependencies {
     implementation(project(":fuchsia-spi"))
+    // slf4j for the startup banner; Flink provides it at runtime (in lib/), so compileOnly.
+    compileOnly("org.slf4j:slf4j-api:1.7.36")
 }
 
 java {
