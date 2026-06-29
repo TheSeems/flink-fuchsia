@@ -2,6 +2,7 @@
   import type { CheckpointsInfo, ConfigEntry, ExceptionsInfo, Identity, JobDetail, Permission, SubtaskInfo, Vertex } from "../lib/types";
   import { can, denyReason } from "../lib/auth";
   import { api } from "../lib/api";
+  import { nav } from "../lib/route.svelte";
   import { bytes, compact, duration, ago } from "../lib/format";
   import Dag from "./Dag.svelte";
   import Readout from "./Readout.svelte";
@@ -22,10 +23,15 @@
   } = $props();
 
   type Tab = "overview" | "checkpoints" | "exceptions" | "configuration";
-  let tab = $state<Tab>("overview");
+  const TAB_IDS: Tab[] = ["overview", "checkpoints", "exceptions", "configuration"];
+  // The active tab lives in the shared route store, so it's part of the shareable URL.
+  const tab = $derived<Tab>(TAB_IDS.includes(nav.tab as Tab) ? (nav.tab as Tab) : "overview");
+  function setTab(t: Tab) {
+    nav.tab = t;
+  }
 
-  // The vertex selected from either the graph or the operators list. Its info (metrics + per-subtask
-  // breakdown) is shown in one place: the inspector panel directly below the graph.
+  // The vertex selected from the graph or operators list. Its metrics + per-subtask breakdown show in
+  // one place: the inspector panel below the graph.
   let expanded = $state<string | null>(null);
   let subtasks = $state<Record<string, SubtaskInfo[]>>({});
   const selectedVertex = $derived(expanded ? job.vertices.find((v) => v.id === expanded) ?? null : null);
@@ -53,14 +59,13 @@
     { id: "configuration", label: "Configuration" },
   ];
 
-  // Reset view state only when a genuinely different job is opened. Guarding on the id value (not the
-  // job object identity) is what stops every poll — which hands us a fresh job object with the same id —
-  // from collapsing the open operator row or snapping back to the Overview tab.
+  // Collapse the open operator row only when a different job is opened. Guarding on the id value (not
+  // the job object) stops each poll's fresh-but-same-id object from collapsing it. The tab persists
+  // across jobs by design (it's in the URL).
   let lastId = $state(job.id);
   $effect(() => {
     if (job.id !== lastId) {
       lastId = job.id;
-      tab = "overview";
       expanded = null;
     }
   });
@@ -97,7 +102,7 @@
     else if (t === "exceptions") api.jobExceptions(identity, j.id).then((e) => (exceptions = e)).catch(() => {});
     else if (t === "configuration") api.jobConfig(identity, j.id).then((c) => (jobCfg = c)).catch(() => {});
   });
-  // Reverse-chronological history (Flink returns oldest→newest); for the trend, oldest→newest.
+  // Sorted oldest→newest for the trend sparklines.
   const cpHistory = $derived(checkpoints ? [...checkpoints.history].sort((a, b) => a.triggerTimestamp - b.triggerTimestamp) : []);
 
   let copied = $state(false);
@@ -143,7 +148,7 @@
 
   <div class="tabs">
     {#each tabs as t}
-      <button class="tab" class:active={tab === t.id} onclick={() => (tab = t.id)}>{t.label}</button>
+      <button class="tab" class:active={tab === t.id} onclick={() => setTab(t.id)}>{t.label}</button>
     {/each}
   </div>
 

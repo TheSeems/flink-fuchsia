@@ -3,13 +3,16 @@
   import type { ClusterOverview, Identity } from "../lib/types";
   import { settings, REFRESH_OPTIONS, nudgeScale, SCALE_STEP, SCALE_MIN, SCALE_MAX } from "../lib/settings.svelte";
   import { activeAuthPlugin } from "../lib/auth-registry.svelte";
+  import { activeLogsProvider } from "../lib/plugins.svelte";
+  import { isLinkView } from "../lib/plugin-view";
   import RenderView from "./RenderView.svelte";
 
   // Mirrors Flink's dashboard sections so existing operators navigate by muscle memory.
   export type Section = "overview" | "jobs" | "taskmanagers" | "jobmanager" | "logs";
 
-  // A nav target is a built-in Section or a registered plugin's id.
-  export type PluginNav = { id: string; label: string; icon?: string };
+  // A nav target is a built-in Section or a plugin's id. `external` marks a launcher (LinkView): opens
+  // a URL in a new tab, shown with an ↗ indicator.
+  export type PluginNav = { id: string; label: string; icon?: string; external?: boolean };
 
   let {
     active,
@@ -36,19 +39,26 @@
   // The active auth plugin's account control (sign out / token entry), rendered inside the user menu.
   const AuthControl = $derived(activeAuthPlugin()?.control);
 
-  type NavItem = { id: string; label: string; icon: string; badge?: () => number };
-  const builtins: NavItem[] = [
+  type NavItem = { id: string; label: string; icon: string; badge?: () => number; external?: boolean };
+  // A logs provider overrides the Logs entry's label/icon; a LinkView provider makes it a launcher (↗).
+  const logsProvider = $derived(activeLogsProvider());
+  const builtins = $derived<NavItem[]>([
     { id: "overview", label: "Overview", icon: "grid" },
     { id: "jobs", label: "Jobs", icon: "flow", badge: () => runningJobs },
     { id: "taskmanagers", label: "Task Managers", icon: "server" },
     { id: "jobmanager", label: "Job Manager", icon: "cpu" },
-    { id: "logs", label: "Logs", icon: "logs" },
+    {
+      id: "logs",
+      label: logsProvider?.label ?? "Logs",
+      icon: logsProvider?.icon ?? "logs",
+      external: logsProvider != null && isLinkView(logsProvider.view),
+    },
     { id: "plugins", label: "Plugins", icon: "plugin" },
-  ];
-  // Plugin-contributed entries render below the built-ins (separated), each its own section.
+  ]);
+  // Plugin entries render below the built-ins, separated.
   const items = $derived<NavItem[]>([
     ...builtins,
-    ...plugins.map((p) => ({ id: p.id, label: p.label, icon: p.icon ?? "plugin" })),
+    ...plugins.map((p) => ({ id: p.id, label: p.label, icon: p.icon ?? "plugin", external: p.external })),
   ]);
 </script>
 
@@ -59,8 +69,7 @@
       {#if !collapsed}<span class="word">Flink <b>Fuchsia</b></span>{/if}
     </div>
     <button class="toggle" onclick={ontoggle} title={collapsed ? "Expand" : "Collapse"} aria-label="Toggle sidebar">
-      <!-- ant-design menu-unfold / menu-fold (the icons Flink's dashboard uses). For a left rail:
-           collapsed → menu-unfold (chevron ▸ right, expand); expanded → menu-fold (chevron ◂ left, collapse). -->
+      <!-- ant-design menu-unfold (collapsed, chevron ▸) / menu-fold (expanded, chevron ◂) — Flink's icons. -->
       {#if collapsed}
         <svg viewBox="0 0 1024 1024" width="17" height="17"><path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM142.4 642.1L298.7 519a8.84 8.84 0 000-13.9L142.4 381.9c-5.8-4.6-14.4-.5-14.4 6.9v246.3a8.9 8.9 0 0014.4 7z" /></svg>
       {:else}
@@ -86,12 +95,17 @@
             <svg viewBox="0 0 16 16" width="16" height="16"><rect x="4" y="4" width="8" height="8" rx="1.5" /><path d="M6.5 1.5v2M9.5 1.5v2M6.5 12.5v2M9.5 12.5v2M1.5 6.5h2M1.5 9.5h2M12.5 6.5h2M12.5 9.5h2" stroke="currentColor" stroke-width="1.2" /></svg>
           {:else if it.icon === "logs"}
             <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3" /><path d="M5 5h6M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.2" /></svg>
+          {:else if it.icon === "chart"}
+            <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 14V2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /><path d="M2 14h12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /><rect x="4" y="8" width="2.4" height="4" rx="0.5" /><rect x="7.8" y="5" width="2.4" height="7" rx="0.5" /><rect x="11.6" y="9.5" width="2.4" height="2.5" rx="0.5" /></svg>
+          {:else if it.icon === "control"}
+            <svg viewBox="0 0 16 16" width="16" height="16"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" /><circle cx="5" cy="4" r="1.9" /><circle cx="11" cy="8" r="1.9" /><circle cx="6.5" cy="12" r="1.9" /></svg>
           {:else}
             <svg viewBox="0 0 16 16" width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4" /><circle cx="8" cy="8" r="2.2" /></svg>
           {/if}
         </span>
         {#if !collapsed}
           <span class="lbl">{it.label}</span>
+          {#if it.external}<span class="ext" title="Opens in a new tab" aria-label="opens in a new tab">↗</span>{/if}
           {#if it.badge && it.badge() > 0}<span class="badge num">{it.badge()}</span>{/if}
         {/if}
       </button>
@@ -175,8 +189,8 @@
 </nav>
 
 <style>
-  /* Flink's signature dark-navy sider (#001529), kept dark in both light/dark themes so the
-     dashboard reads as "Flink" at a glance. Fuchsia's accent carries the active state. */
+  /* Flink's signature dark-navy sider (#001529), kept dark in both themes so it reads as "Flink".
+     Fuchsia's accent carries the active state. */
   .side {
     width: 196px;
     flex-shrink: 0;
@@ -298,6 +312,11 @@
   }
   .lbl {
     flex: 1;
+  }
+  .ext {
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.55;
   }
   .badge {
     font-size: 10.5px;
