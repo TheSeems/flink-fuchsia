@@ -5,9 +5,8 @@ import java.util.function.Supplier;
 import me.theseems.fuchsia.spi.Principal;
 
 /**
- * Dispatches a Fuchsia-owned request to the first matching {@link Endpoint}. Each endpoint is its own
- * class (see the {@code endpoints} package); this just holds the registry and picks the match. No
- * Netty coupling.
+ * Dispatches a Fuchsia-owned request to the first matching {@link Endpoint}. Just the registry plus
+ * match-picking; no Netty coupling.
  */
 public final class FuchsiaApi {
 
@@ -17,9 +16,8 @@ public final class FuchsiaApi {
         this.endpoints = List.copyOf(endpoints);
     }
 
-    /** The response for a Fuchsia-owned path, or {@code null} if no endpoint matches (caller forwards). */
-    public HttpResult serve(String path, Supplier<Principal> principal) {
-        Request request = new Request("GET", path);
+    /** The response for a Fuchsia-owned request, or {@code null} if no endpoint matches (caller forwards). */
+    public HttpResult serve(Request request, Supplier<Principal> principal) {
         RequestContext context = new RequestContext(principal);
         for (Endpoint endpoint : endpoints) {
             if (endpoint.matches(request)) {

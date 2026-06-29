@@ -6,7 +6,9 @@ import me.theseems.fuchsia.server.AccessGate;
 import me.theseems.fuchsia.server.FuchsiaComponents;
 import me.theseems.fuchsia.server.HttpResult;
 import me.theseems.fuchsia.server.Json;
+import me.theseems.fuchsia.server.Request;
 import me.theseems.fuchsia.spi.Principal;
+import org.apache.flink.shaded.netty4.io.netty.buffer.ByteBuf;
 import org.apache.flink.shaded.netty4.io.netty.buffer.Unpooled;
 import org.apache.flink.shaded.netty4.io.netty.channel.ChannelDuplexHandler;
 import org.apache.flink.shaded.netty4.io.netty.channel.ChannelFuture;
@@ -26,9 +28,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The authorization gateway in Flink's REST pipeline. A thin Netty coordinator: the api serves the
- * Fuchsia surface and the gate decides forward-or-deny on inbound requests. One instance per
- * connection; requests on a connection are serial.
+ * The authorization gateway in Flink's REST pipeline: a thin Netty coordinator where the api serves
+ * the Fuchsia surface and the gate decides forward-or-deny. One instance per connection; serial requests.
  */
 public final class FuchsiaGateHandler extends ChannelDuplexHandler {
 
@@ -36,8 +37,8 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
 
     private final FuchsiaComponents components;
 
-    // Authenticate once per credential set (keep-alive connections re-send the same headers on every
-    // poll), since the authorizer runs on the Netty event loop.
+    // Authenticate once per credential set — keep-alive connections re-send the same headers on every
+    // poll and the authorizer runs on the Netty event loop.
     private String authKey;
     private Principal authPrincipal = Principal.ANONYMOUS;
 
@@ -65,8 +66,10 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
         String method = req.method().name();
         Map<String, String> headers = headerMap(req);
 
-        // Fuchsia-owned paths never touch Flink; auth is resolved lazily.
-        HttpResult served = components.api().serve(path, () -> resolvePrincipal(headers, path));
+        // Fuchsia-owned paths never touch Flink; auth is resolved lazily. Endpoints get the full
+        // request so a proxying one can forward it upstream verbatim.
+        Request fuchsiaRequest = new Request(method, path, rawQuery(req.uri()), headers, bodyBytes(req));
+        HttpResult served = components.api().serve(fuchsiaRequest, () -> resolvePrincipal(headers, path));
         if (served != null) {
             respond(ctx, req, served);
             return;
@@ -86,6 +89,24 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {
         log.warn("pipeline error: {}", cause.getMessage());
         ctx.close();
+    }
+
+    /** Raw query string (after {@code ?}) from a request URI, or {@code null} when there is none. */
+    private static String rawQuery(String uri) {
+        int q = uri.indexOf('?');
+        return q < 0 ? null : uri.substring(q + 1);
+    }
+
+    /** Copy the body without consuming it — {@code getBytes} leaves the reader index untouched so the
+     *  request can still be forwarded to Flink. */
+    private static byte[] bodyBytes(FullHttpRequest req) {
+        ByteBuf content = req.content();
+        int len = content.readableBytes();
+        byte[] out = new byte[len];
+        if (len > 0) {
+            content.getBytes(content.readerIndex(), out);
+        }
+        return out;
     }
 
     private static Map<String, String> headerMap(FullHttpRequest req) {

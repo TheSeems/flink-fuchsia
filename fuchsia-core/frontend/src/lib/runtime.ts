@@ -1,14 +1,15 @@
-// The runtime plugin bridge. Plugins shipped in a jar can't `import` the host's registry singletons
-// (they're a separate bundle), so the host publishes the registration API on `window.Fuchsia`, and a
-// plugin's JS calls it. At startup we fetch the server's plugin manifest and dynamically import each
-// module URL — the imported module registers itself via window.Fuchsia. This is what makes a jar a
-// true drop-in: no SPA rebuild.
-import { registerPlugin } from "./plugins.svelte";
+// The runtime plugin bridge. Jar-shipped plugins are a separate bundle and can't import the host's
+// registry singletons, so the host publishes the registration API on `window.Fuchsia`. At startup we
+// fetch the plugin manifest and dynamically import each module URL, which self-registers — a true
+// drop-in, no SPA rebuild.
+import { registerPlugin, registerLogsPlugin } from "./plugins.svelte";
 import { registerAuthPlugin } from "./auth-registry.svelte";
 
 export interface FuchsiaRuntime {
   registerPlugin: typeof registerPlugin;
   registerAuthPlugin: typeof registerAuthPlugin;
+  /** Replace the built-in Logs section with a plugin's view or launcher. */
+  registerLogsPlugin: typeof registerLogsPlugin;
 }
 
 declare global {
@@ -19,7 +20,7 @@ declare global {
 
 /** Publish the registration API for runtime-loaded plugins. Call before loading any plugin module. */
 export function exposeRuntime(): void {
-  window.Fuchsia = { registerPlugin, registerAuthPlugin };
+  window.Fuchsia = { registerPlugin, registerAuthPlugin, registerLogsPlugin };
 }
 
 interface Manifest {
@@ -27,9 +28,8 @@ interface Manifest {
 }
 
 /**
- * Fetch the server's plugin manifest and import each module (which self-registers via window.Fuchsia).
- * Failures are isolated per module and never block the app. Safe to call after mount — the registries
- * are reactive, so late registrations still surface in the UI.
+ * Fetch the plugin manifest and import each module (each self-registers via window.Fuchsia). Failures
+ * are isolated per module and never block the app; safe to call after mount (registries are reactive).
  */
 export async function loadServerPlugins(): Promise<void> {
   let manifest: Manifest;
