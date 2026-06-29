@@ -4,7 +4,8 @@ import lombok.Value;
 import lombok.experimental.Accessors;
 import org.apache.flink.shaded.jackson2.com.fasterxml.jackson.annotation.JsonProperty;
 
-/** Runtime cluster identity, resolved server-side inside the leading JobManager JVM. */
+/** Runtime cluster identity for this JobManager. Host fields are static (startup); leaderAddress/isLeader
+ *  are filled live per request from {@link LeaderInfo}. */
 @Value
 @Accessors(fluent = true)
 public class ClusterInfoDto {

@@ -2,9 +2,11 @@
   import { api } from "./lib/api";
   import { activeProvider } from "./lib/auth-registry.svelte";
   import { credentialsVersion } from "./lib/auth-state.svelte";
-  import { uiPlugins } from "./lib/plugins.svelte";
+  import { uiPlugins, activeLogsProvider } from "./lib/plugins.svelte";
+  import { isLinkView } from "./lib/plugin-view";
   import { prune, pushSample } from "./lib/history.svelte";
   import { settings } from "./lib/settings.svelte";
+  import { nav, parseHash, buildHash } from "./lib/route.svelte";
   import type { ClusterOverview, ConfigEntry, Identity, JobDetail, JobSummary, TaskManager } from "./lib/types";
   import Sidebar from "./components/Sidebar.svelte";
   import RenderView from "./components/RenderView.svelte";
@@ -18,14 +20,17 @@
   import PluginsView from "./components/PluginsView.svelte";
 
   let current = $state<Identity | null>(null);
-  // A built-in section ("overview"/"jobs"/…) or a registered plugin's id.
-  let section = $state<string>("jobs");
+  // Initial view comes from the URL hash so deep links open the right place.
+  const initialRoute = parseHash();
+  nav.tab = initialRoute.tab;
+  // A built-in section ("overview"/"jobs"/…) or a plugin's id.
+  let section = $state<string>(initialRoute.section);
   const plugins = $derived(uiPlugins(current));
   const activePlugin = $derived(plugins.find((p) => p.id === section) ?? null);
 
   let overview = $state<ClusterOverview | null>(null);
   let jobs = $state<JobSummary[]>([]);
-  let selectedId = $state<string | null>(null);
+  let selectedId = $state<string | null>(initialRoute.job);
   let detail = $state<JobDetail | null>(null);
   let tms = $state<TaskManager[]>([]);
   let config = $state<ConfigEntry[]>([]);
@@ -42,13 +47,13 @@
   let railCollapsed = $state(false);
   let railDrag: { startX: number; startW: number } | null = null;
 
-  // Non-reactive sequencing guards: drop stale/overlapping responses so a slow poll can't
-  // overwrite fresh data or paint the wrong persona.
+  // Non-reactive sequencing guards: drop stale/overlapping responses so a slow poll can't overwrite
+  // fresh data or paint the wrong persona.
   let clusterGen = 0;
   let detailGen = 0;
   let clusterBusy = false;
   let detailBusy = false;
-  let detailJid = ""; // the job whose detail is shown/loading; a switch fetches immediately
+  let detailJid = ""; // the job whose detail is shown/loading
 
   async function bootstrap() {
     try {
@@ -88,8 +93,8 @@
   }
 
   async function refreshDetail(id: Identity, jid: string, force = false) {
-    // Background polls don't overlap (skip if one's in flight), but a job switch forces through —
-    // otherwise an in-flight poll would make the click wait a whole poll cycle to load.
+    // Background polls don't overlap, but a job switch forces through so the click loads immediately
+    // instead of waiting out an in-flight poll.
     if (detailBusy && !force) return;
     detailBusy = true;
     const gen = ++detailGen;
@@ -119,8 +124,8 @@
     bootstrap();
   });
 
-  // Cluster poll — re-runs on persona change and on each tick. Does NOT read selectedId, so
-  // selecting a job no longer re-fetches the whole cluster.
+  // Cluster poll — re-runs on persona change and each tick. Doesn't read selectedId, so selecting a
+  // job won't re-fetch the whole cluster.
   $effect(() => {
     pollTick;
     const id = current;
@@ -137,8 +142,8 @@
       return;
     }
     if (jid !== detailJid) {
-      // Switched jobs: drop the previous job's detail so the main view shows "Loading" instantly
-      // (in sync with the sidebar selection), and fetch immediately instead of waiting for a poll.
+      // Switched jobs: drop the old detail so the view shows "Loading" in sync with the selection,
+      // and fetch immediately instead of waiting for a poll.
       detail = null;
       detailJid = jid;
       refreshDetail(id, jid, true);
@@ -158,6 +163,24 @@
     };
   });
 
+  // Deep-link sync. Reflect the view in the hash — replaceState avoids history spam and fires no
+  // hashchange event, so there's no feedback loop with the listener below.
+  $effect(() => {
+    const h = buildHash(section, selectedId, nav.tab);
+    if (location.hash !== h) history.replaceState(history.state, "", h);
+  });
+  // …and follow the URL back: back/forward or a pasted link.
+  $effect(() => {
+    const onHash = () => {
+      const r = parseHash();
+      section = r.section;
+      selectedId = r.job;
+      nav.tab = r.tab;
+    };
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  });
+
   // Apply + persist theme.
   $effect(() => {
     document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
@@ -168,8 +191,8 @@
     }
   });
 
-  // Apply + persist UI scale. `zoom` scales the whole app uniformly (px-based layout and all); the
-  // DAG and the rail resizer divide pointer deltas by this so their drag math stays 1:1.
+  // Apply + persist UI scale. `zoom` scales the whole app uniformly; the DAG and rail resizer divide
+  // pointer deltas by it to keep drag math 1:1.
   $effect(() => {
     document.documentElement.style.setProperty("zoom", String(settings.scale));
     try {
@@ -207,7 +230,7 @@
   }
   function railMove(e: PointerEvent) {
     if (!railDrag) return;
-    // `/ settings.scale` converts the visual (zoomed) cursor delta back to layout px so the divider tracks the cursor.
+    // `/ settings.scale` converts the zoomed cursor delta back to layout px so the divider tracks the cursor.
     railWidth = Math.min(560, Math.max(220, railDrag.startW + (e.clientX - railDrag.startX) / settings.scale));
   }
   function railUp() {
@@ -236,11 +259,20 @@
     <Sidebar
       active={section}
       runningJobs={jobs.filter((j) => j.status === "RUNNING").length}
-      plugins={plugins.map((p) => ({ id: p.id, label: p.label, icon: p.icon }))}
+      plugins={plugins.map((p) => ({ id: p.id, label: p.label, icon: p.icon, external: isLinkView(p.view) }))}
       collapsed={navCollapsed}
       {current}
       {overview}
-      onnav={(s) => (section = s)}
+      onnav={(s) => {
+        // A LinkView entry opens its URL in a new tab instead of switching sections. Logs may be
+        // replaced by a provider; otherwise resolve the matched plugin's view.
+        const view = s === "logs" ? (activeLogsProvider()?.view ?? null) : (plugins.find((x) => x.id === s)?.view ?? null);
+        if (view && isLinkView(view)) {
+          window.open(view.href, "_blank", "noopener");
+          return;
+        }
+        section = s;
+      }}
       ontoggle={() => (navCollapsed = !navCollapsed)}
     />
 
@@ -288,10 +320,15 @@
         {:else if section === "jobmanager" && overview}
           <JobManagerView {overview} {config} identity={current} />
         {:else if section === "logs"}
-          <LogsView identity={current} />
+          {@const lp = activeLogsProvider()}
+          {#if lp?.view && !isLinkView(lp.view)}
+            <RenderView view={lp.view} identity={current} />
+          {:else}
+            <LogsView identity={current} />
+          {/if}
         {:else if section === "plugins"}
           <PluginsView identity={current} />
-        {:else if activePlugin}
+        {:else if activePlugin?.view && !isLinkView(activePlugin.view)}
           <RenderView view={activePlugin.view} identity={current} />
         {/if}
       </div>
