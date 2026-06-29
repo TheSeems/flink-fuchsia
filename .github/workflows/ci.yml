@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: fuchsia-core/frontend/package-lock.json
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Type-check the SPA on its own — the Gradle build only runs `vite build`, which
+      # doesn't fail on type errors. This keeps the runes/TS shapes honest.
+      - name: Type-check frontend
+        working-directory: fuchsia-core/frontend
+        run: |
+          npm ci
+          npm run check
+
+      # `jar` transitively builds the SPA and packs it, so this one task covers the
+      # whole deployable: core fat-jar + every standalone plugin jar.
+      - name: Build jars
+        run: |
+          chmod +x ./gradlew
+          ./gradlew jar --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuchsia-jars
+          path: |
+            fuchsia-core/build/libs/*.jar
+            plugins/*/build/libs/*.jar
+          if-no-files-found: error
