@@ -1,6 +1,6 @@
 # Fuchsia
 
-[![CI](https://github.com/TheSeems/fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/fuchsia/actions/workflows/ci.yml)
+[![CI](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml)
 
 A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
 no Flink fork required.
