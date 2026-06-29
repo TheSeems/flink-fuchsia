@@ -136,11 +136,9 @@
   function statusColor(status: string): string {
     return flinkStatusColor(status);
   }
-  // Two channels. The ACCENT (top bar + sparkline + flowing dots) is GREEN while the operator is
-  // RUNNING — it reads as "alive/healthy". The card BACKGROUND carries the LOAD: it stays the theme
-  // surface when idle and tints toward RED as the operator gets BUSY (the bottleneck) or toward GRAY as
-  // it gets BACKPRESSURED (stalled by something downstream). The dots feeding a vertex pick up its load,
-  // so data piling into a hot operator reddens too. Dot speed + width carry THROUGHPUT.
+  // Two channels: the accent (bar + sparkline + dots) shows health — green while running — and the
+  // card background shows load — surface when idle, reddening as the operator gets busy, graying as it
+  // backpressures. Per-channel details below.
   const GREEN = "#52c41a"; // running — accent / healthy flow
   const RED = "#f5222d"; // busy — background reddens
   const GRAY = "#6f6f6f"; // backpressured — background grays
@@ -244,8 +242,7 @@
         <g class="node" class:selected={v.id === selected} transform="translate({p.x} {p.y})" onpointerdown={(e) => startNode(e, i)} role="button" tabindex="0">
           <rect class="box" width={NODE_W} height={NODE_H} rx="10" style="fill: {nodeBg(v)}" />
           {#if v.id === selected}
-            <!-- Drawn before the accent bar so the bar caps it: the ring shows on the sides/bottom,
-                 its top tucked under the accent bar. clip keeps it inside the rounded edge. -->
+            <!-- Drawn before the accent bar so the bar caps its top; clipped to the rounded edge. -->
             <rect class="selring" width={NODE_W} height={NODE_H} rx="10" clip-path="url(#dag-node-clip)" />
           {/if}
           <rect class="accentbar" width={NODE_W} height="4" rx="2" style="fill: {accentColor(v)}" />
@@ -342,9 +339,8 @@
   .node:hover .box {
     stroke: var(--ink-3);
   }
-  /* Selection is shown by an inner ring (below) rather than recoloring the box border, whose
-     centered stroke would tint a hair above the accent bar. */
-  /* Inner selection ring: clipped to the node, so its top edge sits under the accent bar. */
+  /* An inner ring marks selection — recoloring the box border would tint a hair above the accent
+     bar, since its centered stroke straddles the edge. */
   .selring {
     fill: none;
     stroke: var(--accent);

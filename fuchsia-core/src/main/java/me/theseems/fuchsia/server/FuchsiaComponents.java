@@ -12,12 +12,16 @@ import me.theseems.fuchsia.server.endpoints.PluginsEndpoint;
 import me.theseems.fuchsia.server.endpoints.StaticAssetsEndpoint;
 import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
 import org.apache.flink.configuration.Configuration;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * The composition root — the one place the gate's object graph is wired. Built once per JobManager;
  * these singletons are shared across all connections.
  */
 public final class FuchsiaComponents {
+
+    private static final Logger LOG = LoggerFactory.getLogger(FuchsiaComponents.class);
 
     private final FuchsiaAuthorizer authorizer;
     private final FuchsiaApi api;
@@ -70,8 +74,8 @@ public final class FuchsiaComponents {
             for (String module : plugin.frontendModules()) {
                 frontendModules.add(module.startsWith("/") ? module : base + module);
             }
-            System.out.println("[fuchsia] plugin: " + plugin.name() + " [" + plugin.id() + "]"
-                    + (assetRoot != null ? " assets=" + assetRoot : "") + " ui-modules=" + plugin.frontendModules().size());
+            LOG.info("Plugin: {} [{}]{} ui-modules={}", plugin.name(), plugin.id(),
+                    assetRoot != null ? " assets=" + assetRoot : "", plugin.frontendModules().size());
         }
 
         // The manifest the SPA fetches at startup to discover + import runtime plugin UI, plus

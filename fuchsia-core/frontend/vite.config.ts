@@ -3,7 +3,7 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { resolve } from "node:path";
 
 // The SPA is served from the embedded HTTP server inside the JobManager JVM.
-// Build straight into the Kotlin module's resources so the jar packs the assets.
+// Build straight into the core module's resources so the jar packs the assets.
 export default defineConfig({
   plugins: [svelte()],
   base: "./",

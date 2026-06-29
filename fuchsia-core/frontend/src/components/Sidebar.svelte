@@ -112,7 +112,7 @@
     {/each}
   </div>
 
-  <!-- Footer: cluster identity + account + settings — the chrome that used to live in the top bar. -->
+  <!-- Footer: cluster identity, account, and settings. -->
   <div class="foot">
     <div class="acct">
       <button class="user" class:on={whoOpen} onclick={() => ((whoOpen = !whoOpen), (settingsOpen = false))} title={current.user}>
