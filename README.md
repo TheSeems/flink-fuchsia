@@ -61,13 +61,13 @@ cd fuchsia-core/frontend && npm install && npm run dev   # Vite on :5173, proxie
 
 ## How it works
 
-```
-Browser ──▶ JobManager :8081 (Netty REST)
-                 │
-                 ▼
-        FuchsiaGateHandler ──▶ authenticate + authorize (FuchsiaAuthorizer)
-                 ├─ /fuchsia/*      → Fuchsia endpoints (SPA, identity, plugins)
-                 └─ allowed Flink   → forwarded to Flink's REST API, unchanged
+```mermaid
+flowchart TD
+    B[Browser] --> JM["JobManager :8081<br/>(existing Netty REST pipeline)"]
+    JM --> G{"FuchsiaGateHandler<br/>authenticate + authorize<br/>via FuchsiaAuthorizer"}
+    G -->|denied| D["Blocked (403)"]
+    G -->|"/fuchsia/*"| E["Fuchsia endpoints<br/>SPA · identity · plugins"]
+    G -->|allowed Flink request| F["Flink's own REST API<br/>forwarded unchanged"]
 ```
 
 | Module | Role |
