@@ -8,16 +8,16 @@
   import { settings } from "./lib/settings.svelte";
   import { nav, parseHash, buildHash } from "./lib/route.svelte";
   import type { ClusterOverview, ConfigEntry, Identity, JobDetail, JobSummary, TaskManager } from "./lib/types";
-  import Sidebar from "./components/Sidebar.svelte";
-  import RenderView from "./components/RenderView.svelte";
-  import Spinner from "./components/Spinner.svelte";
-  import JobList from "./components/JobList.svelte";
-  import JobDetailView from "./components/JobDetail.svelte";
-  import OverviewView from "./components/OverviewView.svelte";
-  import TaskManagersView from "./components/TaskManagersView.svelte";
-  import JobManagerView from "./components/JobManagerView.svelte";
-  import LogsView from "./components/LogsView.svelte";
-  import PluginsView from "./components/PluginsView.svelte";
+  import Sidebar from "./components/sidebar/Sidebar.svelte";
+  import RenderView from "./components/common/RenderView.svelte";
+  import Spinner from "./components/common/Spinner.svelte";
+  import JobList from "./components/job/JobList.svelte";
+  import JobDetailView from "./components/job/JobDetail.svelte";
+  import OverviewView from "./components/views/OverviewView.svelte";
+  import TaskManagersView from "./components/views/TaskManagersView.svelte";
+  import JobManagerView from "./components/views/JobManagerView.svelte";
+  import LogsView from "./components/views/LogsView.svelte";
+  import PluginsView from "./components/views/PluginsView.svelte";
 
   let current = $state<Identity | null>(null);
   // Initial view comes from the URL hash so deep links open the right place.

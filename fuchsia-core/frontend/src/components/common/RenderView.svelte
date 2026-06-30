@@ -2,9 +2,9 @@
   // Renders a plugin view: a Svelte component, a mount function, or an HTML string/template.
   // Mount/HTML views re-render when the identity changes.
   import type { Component } from "svelte";
-  import type { Identity } from "../lib/types";
-  import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "../lib/plugin-view";
-  import { settings } from "../lib/settings.svelte";
+  import type { Identity } from "../../lib/types";
+  import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "../../lib/plugin-view";
+  import { settings } from "../../lib/settings.svelte";
 
   let { view, identity }: { view: PluginView; identity: Identity } = $props();
 

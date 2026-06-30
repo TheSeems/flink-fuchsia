@@ -122,6 +122,11 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
         FullHttpResponse resp = new DefaultFullHttpResponse(
                 HttpVersion.HTTP_1_1, HttpResponseStatus.valueOf(res.status()), Unpooled.wrappedBuffer(res.body()));
         resp.headers().set(HttpHeaderNames.CONTENT_TYPE, res.contentType());
+        // Extra response headers (e.g. a proxied upstream's Set-Cookie / Cache-Control). Set before
+        // content-length/connection so our own framing always wins.
+        for (Map.Entry<String, String> h : res.headers().entrySet()) {
+            resp.headers().set(h.getKey(), h.getValue());
+        }
         resp.headers().setInt(HttpHeaderNames.CONTENT_LENGTH, res.body().length);
         boolean keepAlive = HttpUtil.isKeepAlive(req);
         resp.headers().set(HttpHeaderNames.CONNECTION, keepAlive ? HttpHeaderValues.KEEP_ALIVE : HttpHeaderValues.CLOSE);

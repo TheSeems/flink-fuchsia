@@ -40,7 +40,7 @@ public final class OperationResolver {
             OpType t;
             if (method.equals("GET")) {
                 t = OpType.VIEW_JOB;
-            } else if (method.equals("PATCH") && sub.contains("resource-requirements")) {
+            } else if ((method.equals("PATCH") || method.equals("PUT")) && sub.contains("resource-requirements")) {
                 t = OpType.RESCALE_JOB;
             } else if (method.equals("PATCH") && sub.isEmpty()) {
                 t = OpType.CANCEL_JOB;

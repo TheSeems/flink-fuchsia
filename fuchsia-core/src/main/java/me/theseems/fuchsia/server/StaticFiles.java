@@ -24,17 +24,17 @@ public final class StaticFiles {
             p = "index.html";
         }
         if (p.contains("..")) {
-            return new HttpResult(400, "text/plain", "bad path".getBytes(StandardCharsets.UTF_8));
+            return HttpResult.of(400, "text/plain", "bad path".getBytes(StandardCharsets.UTF_8));
         }
         byte[] direct = read(BASE + "/" + p);
         if (direct != null) {
-            return new HttpResult(200, contentType(p), direct);
+            return HttpResult.of(200, contentType(p), direct);
         }
         byte[] index = read(BASE + "/index.html");
         if (index == null) {
-            return new HttpResult(404, "text/plain", "Fuchsia UI assets not bundled".getBytes(StandardCharsets.UTF_8));
+            return HttpResult.of(404, "text/plain", "Fuchsia UI assets not bundled".getBytes(StandardCharsets.UTF_8));
         }
-        return new HttpResult(200, "text/html; charset=utf-8", index);
+        return HttpResult.of(200, "text/html; charset=utf-8", index);
     }
 
     private static byte[] read(String name) {
