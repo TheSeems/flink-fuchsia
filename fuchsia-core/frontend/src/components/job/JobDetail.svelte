@@ -1,6 +1,6 @@
 <script lang="ts">
   // Job detail shell: header + actions + rescale dialog + tab bar. Each tab's content (and its data
-  // loading) lives in its own component, rendered for the active tab.
+  // loading) lives in its own component.
   import type { Identity, JobDetail, Permission, Vertex } from "../../lib/types";
   import { can, denyReason } from "../../lib/auth";
   import { api } from "../../lib/api";

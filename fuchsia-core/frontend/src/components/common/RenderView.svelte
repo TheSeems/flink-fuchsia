@@ -1,6 +1,5 @@
 <script lang="ts">
   // Renders a plugin view: a Svelte component, a mount function, or an HTML string/template.
-  // Mount/HTML views re-render when the identity changes.
   import type { Component } from "svelte";
   import type { Identity } from "../../lib/types";
   import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "../../lib/plugin-view";
@@ -28,9 +27,8 @@
     frame?.contentWindow?.postMessage({ type: "fuchsia-theme", theme }, location.origin);
   }
 
-  // Re-push on every theme flip (reading settings.dark re-runs the effect).
   $effect(() => {
-    void settings.dark;
+    void settings.dark; // re-push on every theme flip
     pushTheme();
   });
 

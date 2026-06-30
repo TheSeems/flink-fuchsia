@@ -41,7 +41,6 @@
   let toast = $state<{ msg: string; ok: boolean } | null>(null);
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // layout
   let navCollapsed = $state(false);
   let railWidth = $state(312);
   let railCollapsed = $state(false);
@@ -53,7 +52,7 @@
   let detailGen = 0;
   let clusterBusy = false;
   let detailBusy = false;
-  let detailJid = ""; // the job whose detail is shown/loading
+  let detailJid = ""; // job whose detail is shown/loading
 
   async function bootstrap() {
     try {
@@ -124,8 +123,7 @@
     bootstrap();
   });
 
-  // Cluster poll — re-runs when the user changes and each tick. Doesn't read selectedId, so selecting
-  // a job won't re-fetch the whole cluster.
+  // Cluster poll — doesn't read selectedId, so selecting a job won't re-fetch the whole cluster.
   $effect(() => {
     pollTick;
     const id = current;
@@ -142,8 +140,7 @@
       return;
     }
     if (jid !== detailJid) {
-      // Switched jobs: drop the old detail so the view shows "Loading" in sync with the selection,
-      // and fetch immediately instead of waiting for a poll.
+      // Switched jobs: drop old detail so the view shows "Loading" in sync, and fetch now not next poll.
       detail = null;
       detailJid = jid;
       refreshDetail(id, jid, true);
@@ -163,7 +160,7 @@
     };
   });
 
-  // Deep-link sync. Reflect the view in the hash — replaceState avoids history spam and fires no
+  // Deep-link sync: reflect the view in the hash. replaceState avoids history spam and fires no
   // hashchange event, so there's no feedback loop with the listener below.
   $effect(() => {
     const h = buildHash(section, selectedId, nav.tab);
@@ -264,8 +261,7 @@
       {current}
       {overview}
       onnav={(s) => {
-        // A LinkView entry opens its URL in a new tab instead of switching sections. Logs may be
-        // replaced by a provider; otherwise resolve the matched plugin's view.
+        // A LinkView entry opens its URL in a new tab instead of switching sections.
         const view = s === "logs" ? (activeLogsProvider()?.view ?? null) : (plugins.find((x) => x.id === s)?.view ?? null);
         if (view && isLinkView(view)) {
           window.open(view.href, "_blank", "noopener");

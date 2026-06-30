@@ -9,8 +9,8 @@ import { tokenAuthPlugin } from "@default-auth";
 // Publish window.Fuchsia so runtime-loaded plugin modules can register themselves.
 exposeRuntime();
 
-// Register the built-in token-auth plugin as the default. A deployment that ships its own auth plugin
-// (login+password, email, SSO) registers it here too — being non-default, it takes precedence.
+// Built-in token auth is the default; a deployment's own auth plugin registers here too and, being
+// non-default, takes precedence.
 registerAuthPlugin(tokenAuthPlugin);
 
 const app = mount(App, { target: document.getElementById("app")! });

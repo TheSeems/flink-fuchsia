@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Exceptions tab: the root exception + collapsible exception history. Loads its own data while shown.
+  // Exceptions tab: the root exception + collapsible exception history.
   import type { Identity, JobDetail } from "../../lib/types";
   import { api } from "../../lib/api";
   import { polled } from "../../lib/resource.svelte";

@@ -18,7 +18,6 @@ public class HttpResult {
     byte[] body;
     Map<String, String> headers;
 
-    /** Result with no extra headers — the common case. */
     public static HttpResult of(int status, String contentType, byte[] body) {
         return new HttpResult(status, contentType, body, Map.of());
     }

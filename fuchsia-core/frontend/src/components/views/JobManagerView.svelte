@@ -20,7 +20,6 @@
     api.cluster(identity).then((c) => (cluster = c)).catch(() => {});
   });
 
-  // Real values, read from the cluster configuration — no placeholders.
   const map = $derived(Object.fromEntries(config.map((c) => [c.key, c.value])));
   const pick = (keys: string[], fallback: string) => keys.map((k) => map[k]).find((v) => v != null) ?? fallback;
 
@@ -97,7 +96,6 @@
     font-size: 11px;
     color: var(--ink-3);
   }
-  /* View-specific: emphasise the key column and give it a stable width. */
   td.key {
     color: var(--ink);
     width: 42%;

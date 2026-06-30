@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Sidebar nav glyphs, keyed by name. Unknown names (e.g. a plugin's custom key) fall back to a
-  // generic plugin glyph. Icons inherit the nav item's color via currentColor.
+  // Sidebar nav glyphs, keyed by name; unknown names fall back to a generic plugin glyph.
   let { name }: { name: string } = $props();
 </script>
 

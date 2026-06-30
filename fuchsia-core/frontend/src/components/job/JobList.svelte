@@ -17,7 +17,7 @@
     oncollapse: () => void;
   } = $props();
 
-  // Running (and still-active) jobs on top; completed (terminal) jobs sink to the bottom.
+  // Active jobs on top; terminal jobs sink to the bottom.
   const TERMINAL = new Set(["FINISHED", "FAILED", "CANCELED"]);
   const running = $derived(jobs.filter((j) => !TERMINAL.has(j.status)));
   const completed = $derived(jobs.filter((j) => TERMINAL.has(j.status)));

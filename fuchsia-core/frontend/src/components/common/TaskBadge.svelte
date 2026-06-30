@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Per-vertex subtask partition, like Flink's task-badge: one colored segment per non-zero status,
-  // showing the count, background = the status color, tooltip = the status name.
+  // Flink's task-badge: one colored segment per non-zero status, showing the count.
   import { STATUS_COLORS, TASK_STATUS_ORDER } from "../../lib/status";
 
   let { tasks }: { tasks: Record<string, number> } = $props();

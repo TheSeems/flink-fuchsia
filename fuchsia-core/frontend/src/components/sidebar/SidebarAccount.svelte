@@ -1,6 +1,6 @@
 <script lang="ts">
-  // The sidebar footer: cluster identity, the account button (opens an identity popover with the active
-  // auth plugin's control), and the settings gear (auto-refresh / interval / theme / UI scale popovers).
+  // Sidebar footer: cluster identity, the account popover (hosts the active auth plugin's control),
+  // and the settings gear (auto-refresh / interval / theme / UI scale).
   import type { ClusterOverview, Identity } from "../../lib/types";
   import { settings, REFRESH_OPTIONS, nudgeScale, SCALE_STEP, SCALE_MIN, SCALE_MAX } from "../../lib/settings.svelte";
   import { activeAuthPlugin } from "../../lib/auth-registry.svelte";
@@ -10,7 +10,6 @@
 
   let settingsOpen = $state(false);
   let whoOpen = $state(false);
-  // The active auth plugin's account control (sign out / token entry), rendered inside the user menu.
   const AuthControl = $derived(activeAuthPlugin()?.control);
 </script>
 
@@ -89,7 +88,6 @@
 </div>
 
 <style>
-  /* ── Footer (cluster + account + settings), pinned at the bottom of the navy sider ───────────── */
   .foot {
     position: relative;
     margin-top: 6px;
@@ -99,7 +97,6 @@
     flex-direction: column;
     gap: 6px;
   }
-  /* Cluster identity sits at the very bottom as one full-width row: name left, version right. */
   .cluster {
     display: flex;
     align-items: baseline;
@@ -210,7 +207,7 @@
     box-shadow: 0 0 0 2px #001529;
   }
 
-  /* ── Popovers (open upward from the footer, over the content area) ────────────────────────────── */
+  /* Popovers open upward from the footer, over the content area. */
   .scrim {
     position: fixed;
     inset: 0;

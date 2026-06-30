@@ -39,7 +39,7 @@
       <tr><th class="l">ID</th><th class="l">Host</th><th>Status</th><th>Slots</th><th>CPU</th><th class="l hp">Heap</th></tr>
     </thead>
     <tbody>
-      {#each tms as tm}
+      {#each tms as tm (tm.id)}
         {@const pct = Math.round((tm.heapUsedMb / tm.heapMaxMb) * 100)}
         <tr>
           <td class="l num id">{tm.id}</td>

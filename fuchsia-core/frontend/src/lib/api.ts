@@ -3,33 +3,31 @@
 // stable types via this one `api` facade. The acting persona is sent as X-Fuchsia-User so the server
 // enforces RBAC. Split by concern: http (plumbing), normalize, cluster, jobs, logs, actions.
 import { me, cluster, plugins, overview, jmConfig, taskManagers } from "./api/cluster";
-import { jobs, job, vertexSubtasks, vertexWatermark, jobExceptions, jobCheckpoints, jobConfig } from "./api/jobs";
+import { jobs, job, vertexSubtasks, vertexWatermark, jobExceptions, jobCheckpoints, jobCheckpointConfig, jobCheckpointDetail, jobConfig } from "./api/jobs";
 import { logSources, logFiles, logContent } from "./api/logs";
 import { action, jobRescalable } from "./api/actions";
 
 export type { ActionResult } from "./api/actions";
 
 export const api = {
-  // identity + cluster
   me,
   cluster,
   plugins,
   overview,
   jmConfig,
   taskManagers,
-  // jobs
   jobs,
   job,
   vertexSubtasks,
   vertexWatermark,
   jobExceptions,
   jobCheckpoints,
+  jobCheckpointConfig,
+  jobCheckpointDetail,
   jobConfig,
-  // logs
   logSources,
   logFiles,
   logContent,
-  // actions
   action,
   jobRescalable,
 };

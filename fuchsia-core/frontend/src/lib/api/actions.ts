@@ -18,7 +18,6 @@ async function actionResult(verb: string, res: Response): Promise<ActionResult> 
   return { ok: false, denied: false, message: `${verb} failed (${res.status})${detail ? ": " + detail.slice(0, 140) : ""}` };
 }
 
-/** Send one mutating request (JSON body optional) and map the response. */
 async function sendAction(user: string | undefined, verb: string, method: string, path: string, body?: unknown): Promise<ActionResult> {
   const res = await fetch(path, {
     method,

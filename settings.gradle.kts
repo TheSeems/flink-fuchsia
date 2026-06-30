@@ -12,3 +12,11 @@ rootProject.name = "fuchsia"
 //                     fuchsia-example-plugin    (standalone: a runtime-loaded UI plugin reference impl)
 include(":fuchsia-spi", ":fuchsia-core")
 include(":plugins:fuchsia-default-auth", ":plugins:fuchsia-auth-unrestricted", ":plugins:fuchsia-example-plugin")
+
+// Internal, git-ignored plugins (deployment-specific, kept under internal/). Auto-included when present
+// locally; a no-op for a clean checkout, so the public build is unaffected.
+file("internal").listFiles()?.sortedBy { it.name }?.forEach { dir ->
+    if (dir.isDirectory && File(dir, "build.gradle.kts").exists()) {
+        include(":internal:${dir.name}")
+    }
+}

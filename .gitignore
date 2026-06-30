@@ -54,3 +54,5 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### Internal (deployment-specific) plugins — kept local, never published
+internal/

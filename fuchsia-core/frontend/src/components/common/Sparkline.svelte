@@ -3,8 +3,7 @@
 </script>
 
 <script lang="ts">
-  // Renders a real sample history (magnitude-normalised against the window max, so the line
-  // height tracks actual throughput level). Steady flow reads as a steady line; bursts show.
+  // Normalised against the window max, so the line height tracks the actual throughput level.
   let {
     values = [],
     color = "var(--ink-3)",

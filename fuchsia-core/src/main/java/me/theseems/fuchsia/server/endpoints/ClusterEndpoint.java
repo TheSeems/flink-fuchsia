@@ -29,7 +29,6 @@ public final class ClusterEndpoint implements Endpoint {
 
     @Override
     public HttpResult handle(Request request, RequestContext context) {
-        // Overlay live leader address / isLeader onto the static host identity.
         return Json.ok(new ClusterInfoDto(
                 base.host(), base.hostname(), base.rpcEndpoint(), base.restEndpoint(),
                 leader.leaderAddress(), leader.isLeader(), base.haMode()));

@@ -9,8 +9,7 @@
   // Mirrors Flink's dashboard sections so existing operators navigate by muscle memory.
   export type Section = "overview" | "jobs" | "taskmanagers" | "jobmanager" | "logs";
 
-  // A nav target is a built-in Section or a plugin's id. `external` marks a launcher (LinkView): opens
-  // a URL in a new tab, shown with an ↗ indicator.
+  // `external` marks a launcher (LinkView): opens a URL in a new tab, shown with an ↗ indicator.
   export type PluginNav = { id: string; label: string; icon?: string; external?: boolean };
 
   let {
@@ -49,7 +48,6 @@
     },
     { id: "plugins", label: "Plugins", icon: "plugin" },
   ]);
-  // Plugin entries render below the built-ins, separated.
   const items = $derived<NavItem[]>([
     ...builtins,
     ...plugins.map((p) => ({ id: p.id, label: p.label, icon: p.icon ?? "plugin", external: p.external })),
@@ -63,7 +61,7 @@
       {#if !collapsed}<span class="word">Flink <b>Fuchsia</b></span>{/if}
     </div>
     <button class="toggle" onclick={ontoggle} title={collapsed ? "Expand" : "Collapse"} aria-label="Toggle sidebar">
-      <!-- ant-design menu-unfold (collapsed, chevron ▸) / menu-fold (expanded, chevron ◂) — Flink's icons. -->
+      <!-- ant-design menu-unfold / menu-fold — Flink's own toggle icons. -->
       {#if collapsed}
         <svg viewBox="0 0 1024 1024" width="17" height="17"><path d="M408 442h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8zm-8 204c0 4.4 3.6 8 8 8h480c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8H408c-4.4 0-8 3.6-8 8v56zm504-486H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zm0 632H120c-4.4 0-8 3.6-8 8v56c0 4.4 3.6 8 8 8h784c4.4 0 8-3.6 8-8v-56c0-4.4-3.6-8-8-8zM142.4 642.1L298.7 519a8.84 8.84 0 000-13.9L142.4 381.9c-5.8-4.6-14.4-.5-14.4 6.9v246.3a8.9 8.9 0 0014.4 7z" /></svg>
       {:else}
@@ -107,7 +105,6 @@
   .side.collapsed {
     width: 56px;
   }
-  /* Flink's logo strip: brand on the left, collapse toggle on the right — sitting in the navy sider. */
   .head {
     display: flex;
     align-items: center;

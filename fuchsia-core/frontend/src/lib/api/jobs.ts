@@ -2,7 +2,7 @@
 // checkpoints, exceptions, config, watermarks). All Flink-shape mapping into our stable types lives here.
 import { get } from "./http";
 import { num, mapState, upperTasks } from "./normalize";
-import type { CheckpointsInfo, ConfigEntry, ExceptionsInfo, Identity, JobDetail, JobSummary, SubtaskInfo, Vertex } from "../types";
+import type { CheckpointConfig, CheckpointDetail, CheckpointsInfo, ConfigEntry, ExceptionsInfo, Identity, JobDetail, JobSummary, SubtaskInfo, Vertex } from "../types";
 
 export async function jobs(id: Identity): Promise<JobSummary[]> {
   const d = await get<any>("/jobs/overview", id.user);
@@ -46,7 +46,6 @@ export async function job(id: Identity, jobId: string): Promise<JobDetail | null
     throw e;
   }
 
-  // edges from the plan
   const idx = new Map<string, number>(d.vertices.map((v: any, i: number) => [v.id, i]));
   const downstream: number[][] = d.vertices.map(() => []);
   for (const node of d.plan?.nodes ?? []) {
@@ -138,6 +137,51 @@ export async function jobCheckpoints(id: Identity, jobId: string): Promise<Check
       durationMs: h.end_to_end_duration ?? 0,
       stateSize: h.state_size ?? h.checkpointed_size ?? 0,
     })),
+  };
+}
+
+/** A job's checkpointing configuration (static — fetch once). */
+export async function jobCheckpointConfig(id: Identity, jobId: string): Promise<CheckpointConfig> {
+  const d = await get<any>(`/jobs/${jobId}/checkpoints/config`, id.user);
+  return {
+    mode: d.mode ?? "",
+    timeoutMs: d.timeout ?? 0,
+    minPauseMs: d.min_pause ?? 0,
+    maxConcurrent: d.max_concurrent ?? 0,
+    unaligned: d.unaligned_checkpoints ?? false,
+    externalized: d.externalization?.enabled ?? false,
+    deleteOnCancel: d.externalization?.delete_on_cancellation ?? false,
+    tolerableFailed: d.tolerable_failed_checkpoints ?? 0,
+    stateBackend: d.state_backend ?? "",
+    storage: d.checkpoint_storage ?? "",
+  };
+}
+
+/** One checkpoint's per-operator breakdown. Tasks are keyed by vertex id; the UI resolves names. */
+export async function jobCheckpointDetail(id: Identity, jobId: string, checkpointId: number): Promise<CheckpointDetail> {
+  const d = await get<any>(`/jobs/${jobId}/checkpoints/details/${checkpointId}`, id.user);
+  const tasks = Object.entries((d.tasks ?? {}) as Record<string, any>).map(([vertexId, t]) => ({
+    vertexId,
+    ackSubtasks: t.num_acknowledged_subtasks ?? 0,
+    numSubtasks: t.num_subtasks ?? 0,
+    stateSize: t.state_size ?? 0,
+    checkpointedSize: t.checkpointed_size ?? 0,
+    durationMs: t.end_to_end_duration ?? 0,
+    alignmentBuffered: t.alignment_buffered ?? 0,
+  }));
+  return {
+    id: d.id,
+    status: d.status ?? "",
+    isSavepoint: d.is_savepoint ?? false,
+    checkpointType: d.checkpoint_type ?? "",
+    durationMs: d.end_to_end_duration ?? 0,
+    stateSize: d.state_size ?? 0,
+    checkpointedSize: d.checkpointed_size ?? 0,
+    alignmentBuffered: d.alignment_buffered ?? 0,
+    ackSubtasks: d.num_acknowledged_subtasks ?? 0,
+    numSubtasks: d.num_subtasks ?? 0,
+    externalPath: d.external_path || null,
+    tasks,
   };
 }
 

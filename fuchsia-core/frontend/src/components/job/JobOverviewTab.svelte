@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Overview tab: the metric strip, the dataflow graph, the per-operator table, and the inspector that
-  // opens when an operator is selected (from the graph or a row). Owns the selection + subtask loading.
+  // Overview tab: metric strip, dataflow graph, per-operator table, and the inspector for a selected
+  // operator. Owns the selection + subtask loading.
   import type { Identity, JobDetail, SubtaskInfo, Vertex } from "../../lib/types";
   import { can } from "../../lib/auth";
   import { api } from "../../lib/api";
@@ -42,6 +42,27 @@
     const ex = expanded;
     if (!ex) return;
     api.vertexSubtasks(identity, j.id, ex).then((s) => (subtasks = { ...subtasks, [ex]: s })).catch(() => {});
+  });
+
+  // Current event-time watermark of the selected operator (min across its subtasks). Refreshes on poll
+  // for liveness; cleared only when a different operator is opened, so it doesn't blank each tick.
+  let watermark = $state<number | null>(null);
+  let wmFor = "";
+  $effect(() => {
+    const j = job; // poll dependency for liveness
+    const ex = expanded;
+    if (!ex) {
+      watermark = null;
+      wmFor = "";
+      return;
+    }
+    if (ex !== wmFor) {
+      watermark = null;
+      wmFor = ex;
+    }
+    api.vertexWatermark(identity, j.id, ex).then((w) => {
+      if (expanded === ex) watermark = w;
+    }).catch(() => {});
   });
   // Collapse the open operator row when a different job is opened (guard on the id, not the poll object).
   let lastId = $state("");
@@ -109,6 +130,11 @@
         value={Math.round(selectedVertex.backpressure * 100) + "%"}
         sub={`${Math.round(selectedVertex.busy * 100)}% busy`}
       />
+      <Readout
+        label="Watermark"
+        value={watermark != null ? ago(watermark, now) : "none"}
+        sub={watermark != null ? "behind now" : "no event time"}
+      />
     </div>
     <div class="insp-sub">
       {#if subtasks[selectedVertex.id]}
@@ -121,7 +147,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each subtasks[selectedVertex.id] as s}
+            {#each subtasks[selectedVertex.id] as s (s.index)}
               <tr>
                 <td class="l num">#{s.index}</td>
                 <td><StatusPill status={s.status} subtle /></td>
@@ -159,7 +185,7 @@
       </tr>
     </thead>
     <tbody>
-      {#each job.vertices as v}
+      {#each job.vertices as v (v.id)}
         <tr class="op-row" id="op-{v.id}" class:open={expanded === v.id} onclick={() => toggleVertex(v)}>
           <td class="l name" title={v.name}>{v.name}</td>
           <td><StatusPill status={v.status} subtle /></td>

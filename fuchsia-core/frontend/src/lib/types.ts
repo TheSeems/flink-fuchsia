@@ -109,6 +109,47 @@ export interface CheckpointsInfo {
   history: CheckpointStat[];
 }
 
+/** Per-operator stats within one checkpoint (from /checkpoints/details/:id). */
+export interface CheckpointTaskStat {
+  vertexId: string;
+  ackSubtasks: number;
+  numSubtasks: number;
+  stateSize: number;
+  checkpointedSize: number;
+  durationMs: number;
+  alignmentBuffered: number;
+}
+
+/** A job's checkpointing configuration (static for the job's lifetime). */
+export interface CheckpointConfig {
+  mode: string;
+  timeoutMs: number;
+  minPauseMs: number;
+  maxConcurrent: number;
+  unaligned: boolean;
+  externalized: boolean;
+  deleteOnCancel: boolean;
+  tolerableFailed: number;
+  stateBackend: string;
+  storage: string;
+}
+
+/** One checkpoint's full breakdown: cluster-level totals + the per-operator rows. */
+export interface CheckpointDetail {
+  id: number;
+  status: string;
+  isSavepoint: boolean;
+  checkpointType: string;
+  durationMs: number;
+  stateSize: number;
+  checkpointedSize: number;
+  alignmentBuffered: number;
+  ackSubtasks: number;
+  numSubtasks: number;
+  externalPath: string | null;
+  tasks: CheckpointTaskStat[];
+}
+
 export interface SubtaskInfo {
   index: number;
   status: JobStatus;

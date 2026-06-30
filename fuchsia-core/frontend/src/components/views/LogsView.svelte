@@ -27,7 +27,6 @@
     });
   });
 
-  // Load the file list for the selected source.
   $effect(() => {
     if (!allowed || !source) return;
     const base = source.base;
@@ -43,7 +42,6 @@
       .catch((e) => (error = String(e).includes("403") ? "denied" : "Failed to list logs"));
   });
 
-  // Load the selected file's content.
   $effect(() => {
     if (!allowed || !source || !fileName) {
       content = "";

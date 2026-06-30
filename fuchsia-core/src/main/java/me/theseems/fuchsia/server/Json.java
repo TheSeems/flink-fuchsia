@@ -18,12 +18,11 @@ public final class Json {
     private Json() {
     }
 
-    /** 200 application/json with {@code value} serialized. */
     public static HttpResult ok(Object value) {
         return HttpResult.of(200, "application/json", bytes(value));
     }
 
-    /** An error response body, used for gate denials. */
+    /** JSON error body, used for gate denials. */
     public static HttpResult error(int status, String reason) {
         return HttpResult.of(status, "application/json", bytes(new ErrorBody(status, reason)));
     }

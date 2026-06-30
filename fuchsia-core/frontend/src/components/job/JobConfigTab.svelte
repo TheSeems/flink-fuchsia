@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Configuration tab: the job's execution config + user-provided settings. Loads its own data.
+  // Configuration tab: the job's execution config + user-provided settings.
   import type { Identity, JobDetail } from "../../lib/types";
   import { api } from "../../lib/api";
   import { polled } from "../../lib/resource.svelte";
