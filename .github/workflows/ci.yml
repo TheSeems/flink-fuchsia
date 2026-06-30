@@ -23,17 +23,27 @@ jobs:
         with:
           node-version: "20"
           cache: npm
-          cache-dependency-path: fuchsia-core/frontend/package-lock.json
+          cache-dependency-path: flink-fuchsia-core/frontend/package-lock.json
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Type-check the SPA on its own — the Gradle build only runs `vite build`, which
-      # doesn't fail on type errors. This keeps the runes/TS shapes honest.
+      - name: Install frontend deps
+        working-directory: flink-fuchsia-core/frontend
+        run: npm ci
+
+      # Lint + formatting + type-check the SPA on their own — the Gradle build only runs
+      # `vite build`, which doesn't fail on lint/type errors. This keeps the code honest.
+      - name: Lint frontend
+        working-directory: flink-fuchsia-core/frontend
+        run: npm run lint
+
+      - name: Check frontend formatting
+        working-directory: flink-fuchsia-core/frontend
+        run: npm run format:check
+
       - name: Type-check frontend
-        working-directory: fuchsia-core/frontend
-        run: |
-          npm ci
-          npm run check
+        working-directory: flink-fuchsia-core/frontend
+        run: npm run check
 
       # `jar` transitively builds the SPA and packs it, so this one task covers the
       # whole deployable: core fat-jar + every standalone plugin jar.
@@ -46,6 +56,6 @@ jobs:
         with:
           name: fuchsia-jars
           path: |
-            fuchsia-core/build/libs/*.jar
+            flink-fuchsia-core/build/libs/*.jar
             plugins/*/build/libs/*.jar
           if-no-files-found: error
