@@ -28,11 +28,12 @@
 
   let expanded = $state<string | null>(null);
   let subtasks = $state<Record<string, SubtaskInfo[]>>({});
-  const selectedVertex = $derived(expanded ? job.vertices.find((v) => v.id === expanded) ?? null : null);
+  const selectedVertex = $derived(expanded ? (job.vertices.find((v) => v.id === expanded) ?? null) : null);
   function select(id: string | null) {
     expanded = id;
     // Bring the inspector into view (no-op if it's already on screen).
-    if (id) requestAnimationFrame(() => document.getElementById("vertex-inspector")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    if (id)
+      requestAnimationFrame(() => document.getElementById("vertex-inspector")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
   function toggleVertex(v: Vertex) {
     select(expanded === v.id ? null : v.id);
@@ -41,7 +42,10 @@
     const j = job;
     const ex = expanded;
     if (!ex) return;
-    api.vertexSubtasks(identity, j.id, ex).then((s) => (subtasks = { ...subtasks, [ex]: s })).catch(() => {});
+    api
+      .vertexSubtasks(identity, j.id, ex)
+      .then((s) => (subtasks = { ...subtasks, [ex]: s }))
+      .catch(() => {});
   });
 
   // Current event-time watermark of the selected operator (min across its subtasks). Refreshes on poll
@@ -60,9 +64,12 @@
       watermark = null;
       wmFor = ex;
     }
-    api.vertexWatermark(identity, j.id, ex).then((w) => {
-      if (expanded === ex) watermark = w;
-    }).catch(() => {});
+    api
+      .vertexWatermark(identity, j.id, ex)
+      .then((w) => {
+        if (expanded === ex) watermark = w;
+      })
+      .catch(() => {});
   });
   // Collapse the open operator row when a different job is opened (guard on the id, not the poll object).
   let lastId = $state("");
@@ -112,12 +119,23 @@
       <div class="insp-actions">
         {#if can(identity, "rescale") && canRescale}
           <Button size="sm" onclick={() => onRescale(selectedVertex)} title="Rescale this operator">
-            <svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 6V2h4M14 10v4h-4M2.5 2.5 7 7M13.5 13.5 9 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <svg viewBox="0 0 16 16" width="13" height="13"
+              ><path
+                d="M2 6V2h4M14 10v4h-4M2.5 2.5 7 7M13.5 13.5 9 9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >
             Rescale
           </Button>
         {/if}
         <button class="insp-close" onclick={() => select(null)} title="Close" aria-label="Close inspector">
-          <svg viewBox="0 0 14 14" width="13" height="13"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg>
+          <svg viewBox="0 0 14 14" width="13" height="13"
+            ><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg
+          >
         </button>
       </div>
     </div>
@@ -193,7 +211,10 @@
           <td class="r num">{v.parallelism}</td>
           <td class="r num">{compact(v.recordsInPerSec)}/s</td>
           <td class="r num">{compact(v.recordsOutPerSec)}/s</td>
-          <td class="r num" style="color: {v.backpressure >= 0.25 ? (v.backpressure >= 0.55 ? 'var(--danger)' : 'var(--warn)') : 'var(--ink-3)'}">
+          <td
+            class="r num"
+            style="color: {v.backpressure >= 0.25 ? (v.backpressure >= 0.55 ? 'var(--danger)' : 'var(--warn)') : 'var(--ink-3)'}"
+          >
             {Math.round(v.backpressure * 100)}%
           </td>
           <td class="r num">{Math.round(v.busy * 100)}%</td>

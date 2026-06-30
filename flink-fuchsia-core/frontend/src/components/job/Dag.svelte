@@ -32,6 +32,8 @@
           }
       if (!changed) break;
     }
+    // Transient layout scratch (layer → node indices); not reactive state.
+    // eslint-disable-next-line svelte/prefer-svelte-reactivity
     const byLayer = new Map<number, number[]>();
     for (let i = 0; i < n; i++) {
       if (!byLayer.has(layer[i])) byLayer.set(layer[i], []);
@@ -232,14 +234,23 @@
             class="edge-flow"
             class:flowing={live}
             d={p}
-            style="stroke: {flowColor(vertices[dn])}; stroke-width: {w}; animation-duration: {flowDur(ratio)}s; opacity: {live ? 0.7 + Math.min(1, ratio) * 0.3 : 0.25}"
+            style="stroke: {flowColor(vertices[dn])}; stroke-width: {w}; animation-duration: {flowDur(ratio)}s; opacity: {live
+              ? 0.7 + Math.min(1, ratio) * 0.3
+              : 0.25}"
           />
         {/each}
       {/each}
 
       {#each vertices as v, i}
         {@const p = eff(i)}
-        <g class="node" class:selected={v.id === selected} transform="translate({p.x} {p.y})" onpointerdown={(e) => startNode(e, i)} role="button" tabindex="0">
+        <g
+          class="node"
+          class:selected={v.id === selected}
+          transform="translate({p.x} {p.y})"
+          onpointerdown={(e) => startNode(e, i)}
+          role="button"
+          tabindex="0"
+        >
           <rect class="box" width={NODE_W} height={NODE_H} rx="10" style="fill: {nodeBg(v)}" />
           {#if v.id === selected}
             <!-- Drawn before the accent bar so the bar caps its top; clipped to the rounded edge. -->
@@ -277,7 +288,16 @@
     <button onclick={() => zoomBy(1.18)} title="Zoom in" aria-label="Zoom in">+</button>
     <button onclick={() => zoomBy(1 / 1.18)} title="Zoom out" aria-label="Zoom out">−</button>
     <button class="reset" onclick={fit} title="Reset view — fit and undo node moves" aria-label="Reset view">
-      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg
+        viewBox="0 0 16 16"
+        width="13"
+        height="13"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
         <path d="M2.5 6V2.5H6 M14 6V2.5H10.5 M2.5 10v3.5H6 M14 10v3.5H10.5" />
       </svg>
     </button>

@@ -29,7 +29,15 @@
     <span class="count num">{jobs.length}</span>
     <span class="flex"></span>
     <button class="collapse" onclick={oncollapse} title="Hide jobs list" aria-label="Hide jobs list">
-      <svg viewBox="0 0 16 16" width="14" height="14"><rect x="1.5" y="2" width="5" height="12" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3" /><rect x="8.5" y="2" width="6" height="12" rx="1.2" /></svg>
+      <svg viewBox="0 0 16 16" width="14" height="14"
+        ><rect x="1.5" y="2" width="5" height="12" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3" /><rect
+          x="8.5"
+          y="2"
+          width="6"
+          height="12"
+          rx="1.2"
+        /></svg
+      >
     </button>
   </div>
 

@@ -6,12 +6,8 @@
 
   // Flink is inconsistent: /jobs/overview returns these counts with lowercase keys ({running: 66}),
   // while /jobs/:id vertices use UPPERCASE ({RUNNING: 2}). Normalize so the badge works for both.
-  const counts = $derived(
-    Object.fromEntries(Object.entries(tasks ?? {}).map(([k, v]) => [k.toUpperCase(), Number(v) || 0])),
-  );
-  const segments = $derived(
-    TASK_STATUS_ORDER.filter((s) => (counts[s] ?? 0) > 0).map((s) => ({ status: s, count: counts[s] })),
-  );
+  const counts = $derived(Object.fromEntries(Object.entries(tasks ?? {}).map(([k, v]) => [k.toUpperCase(), Number(v) || 0])));
+  const segments = $derived(TASK_STATUS_ORDER.filter((s) => (counts[s] ?? 0) > 0).map((s) => ({ status: s, count: counts[s] })));
 </script>
 
 <span class="badge">

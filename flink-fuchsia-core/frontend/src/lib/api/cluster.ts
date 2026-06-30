@@ -54,7 +54,9 @@ export async function taskManagers(id: Identity): Promise<TaskManager[]> {
   const d = await get<any>("/taskmanagers", id.user);
   return await Promise.all(
     (d.taskmanagers ?? []).map(async (tm: any): Promise<TaskManager> => {
-      const heapMaxMb = Math.round(((tm.memoryConfiguration?.taskHeap ?? 0) + (tm.memoryConfiguration?.frameworkHeap ?? 0)) / (1024 * 1024));
+      const heapMaxMb = Math.round(
+        ((tm.memoryConfiguration?.taskHeap ?? 0) + (tm.memoryConfiguration?.frameworkHeap ?? 0)) / (1024 * 1024),
+      );
       let heapUsedMb = 0;
       try {
         const hm = await get<any[]>(`/taskmanagers/${tm.id}/metrics?get=Status.JVM.Memory.Heap.Used`, id.user);

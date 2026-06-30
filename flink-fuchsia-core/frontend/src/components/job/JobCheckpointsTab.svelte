@@ -26,9 +26,12 @@
     if (jid === cfgFor) return;
     cfgFor = jid;
     cpConfig = null;
-    api.jobCheckpointConfig(identity, jid).then((c) => {
-      if (cfgFor === jid) cpConfig = c;
-    }).catch(() => {});
+    api
+      .jobCheckpointConfig(identity, jid)
+      .then((c) => {
+        if (cfgFor === jid) cpConfig = c;
+      })
+      .catch(() => {});
   });
 
   // Selected checkpoint → its per-operator breakdown. Completed checkpoints are immutable, so this
@@ -74,7 +77,13 @@
     <span><span class="k">Min pause</span>{duration(cpConfig.minPauseMs)}</span>
     <span><span class="k">Max concurrent</span>{cpConfig.maxConcurrent}</span>
     <span><span class="k">Unaligned</span>{cpConfig.unaligned ? "on" : "off"}</span>
-    <span><span class="k">Retention</span>{cpConfig.externalized ? (cpConfig.deleteOnCancel ? "delete on cancel" : "retain on cancel") : "none"}</span>
+    <span
+      ><span class="k">Retention</span>{cpConfig.externalized
+        ? cpConfig.deleteOnCancel
+          ? "delete on cancel"
+          : "retain on cancel"
+        : "none"}</span
+    >
     <span><span class="k">Tolerable failures</span>{cpConfig.tolerableFailed}</span>
     {#if cpConfig.stateBackend}<span><span class="k">Backend</span>{cpConfig.stateBackend}</span>{/if}
     {#if cpConfig.storage}<span><span class="k">Storage</span>{cpConfig.storage}</span>{/if}
@@ -109,7 +118,9 @@
       {/if}
       {#each [...(checkpoints?.history ?? [])].sort((a, b) => b.triggerTimestamp - a.triggerTimestamp) as c (c.id)}
         <tr class="cp-row" class:open={selectedCp === c.id} onclick={() => toggleCp(c.id)}>
-          <td class="l num">{c.id}{#if c.isSavepoint}<span class="sp-tag">savepoint</span>{/if}</td>
+          <td class="l num"
+            >{c.id}{#if c.isSavepoint}<span class="sp-tag">savepoint</span>{/if}</td
+          >
           <td>
             {#if c.status === "COMPLETED"}<span class="ok-tag">Completed</span>
             {:else if c.status === "IN_PROGRESS"}<span class="prog-tag">In progress</span>
@@ -134,9 +145,12 @@
                     <span><b class="num">{(cpDetail.durationMs / 1000).toFixed(1)} s</b> end-to-end</span>
                     <span><b class="num">{bytes(cpDetail.alignmentBuffered)}</b> alignment</span>
                     <span><b class="num">{cpDetail.ackSubtasks} / {cpDetail.numSubtasks}</b> acked</span>
-                    {#if cpDetail.checkpointType}<span class="cp-type">{cpDetail.checkpointType.toLowerCase().replace(/_/g, " ")}</span>{/if}
+                    {#if cpDetail.checkpointType}<span class="cp-type">{cpDetail.checkpointType.toLowerCase().replace(/_/g, " ")}</span
+                      >{/if}
                   </div>
-                  {#if cpDetail.externalPath}<div class="cp-path"><span class="k">Path</span><code title={cpDetail.externalPath}>{cpDetail.externalPath}</code></div>{/if}
+                  {#if cpDetail.externalPath}<div class="cp-path">
+                      <span class="k">Path</span><code title={cpDetail.externalPath}>{cpDetail.externalPath}</code>
+                    </div>{/if}
                   {#if cpDetail.tasks.length > 1}
                     <div class="op-grid">
                       <span class="op-h l">Operator</span><span class="op-h">Acked</span><span class="op-h">State</span>

@@ -47,7 +47,9 @@
         <tr>
           <td class="l num">{p.id}</td>
           <td class="l">{p.name}</td>
-          <td>{#if p.ui}<span class="tag">UI</span>{:else}—{/if}</td>
+          <td
+            >{#if p.ui}<span class="tag">UI</span>{:else}—{/if}</td
+          >
         </tr>
       {/each}
     </tbody>
@@ -69,8 +71,18 @@
   <div class="section-h mt"><span class="eyebrow">Authentication</span></div>
   <Table>
     <tbody>
-      <tr><td class="l key">Backend authorizer</td><td class="l num">{backendAuthorizer || "—"}<span class="muted"> — the lib/ jar that enforces access</span></td></tr>
-      <tr><td class="l key">Frontend provider</td><td class="l num">{auth?.provider.name ?? "—"}{auth?.isDefault ? "  (default)" : ""}<span class="muted"> — what the UI sends as credentials</span></td></tr>
+      <tr
+        ><td class="l key">Backend authorizer</td><td class="l num"
+          >{backendAuthorizer || "—"}<span class="muted"> — the lib/ jar that enforces access</span></td
+        ></tr
+      >
+      <tr
+        ><td class="l key">Frontend provider</td><td class="l num"
+          >{auth?.provider.name ?? "—"}{auth?.isDefault ? "  (default)" : ""}<span class="muted">
+            — what the UI sends as credentials</span
+          ></td
+        ></tr
+      >
     </tbody>
   </Table>
 </div>

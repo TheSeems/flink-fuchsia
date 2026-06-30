@@ -68,7 +68,10 @@
     const name = fileName;
     if (!s || !name) return;
     loading = true;
-    api.logContent(identity, s.base, name).then((t) => (content = t)).finally(() => (loading = false));
+    api
+      .logContent(identity, s.base, name)
+      .then((t) => (content = t))
+      .finally(() => (loading = false));
   }
 </script>
 

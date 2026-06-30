@@ -140,11 +140,31 @@
             onclick={() => (a.label === "Rescale" ? openRescale() : run(a))}
           >
             {#if a.label === "Rescale"}
-              <svg viewBox="0 0 16 16" width="13" height="13"><path d="M2 6V2h4M14 10v4h-4M2.5 2.5 7 7M13.5 13.5 9 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <svg viewBox="0 0 16 16" width="13" height="13"
+                ><path
+                  d="M2 6V2h4M14 10v4h-4M2.5 2.5 7 7M13.5 13.5 9 9"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >
             {:else if a.label === "Savepoint"}
-              <svg viewBox="0 0 16 16" width="13" height="13"><path d="M8 2v7M5 6l3 3 3-3M3 13h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <svg viewBox="0 0 16 16" width="13" height="13"
+                ><path
+                  d="M8 2v7M5 6l3 3 3-3M3 13h10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >
             {:else}
-              <svg viewBox="0 0 16 16" width="13" height="13"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+              <svg viewBox="0 0 16 16" width="13" height="13"
+                ><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg
+              >
             {/if}
             {a.label}
           </Button>

@@ -2,24 +2,37 @@
 // checkpoints, exceptions, config, watermarks). All Flink-shape mapping into our stable types lives here.
 import { get } from "./http";
 import { num, mapState, upperTasks } from "./normalize";
-import type { CheckpointConfig, CheckpointDetail, CheckpointsInfo, ConfigEntry, ExceptionsInfo, Identity, JobDetail, JobSummary, SubtaskInfo, Vertex } from "../types";
+import type {
+  CheckpointConfig,
+  CheckpointDetail,
+  CheckpointsInfo,
+  ConfigEntry,
+  ExceptionsInfo,
+  Identity,
+  JobDetail,
+  JobSummary,
+  SubtaskInfo,
+  Vertex,
+} from "../types";
 
 export async function jobs(id: Identity): Promise<JobSummary[]> {
   const d = await get<any>("/jobs/overview", id.user);
-  return (d.jobs ?? [])
-    .map((j: any): JobSummary => ({
-      id: j.jid,
-      name: j.name,
-      owner: "",
-      status: mapState(j.state),
-      startTime: j["start-time"],
-      durationMs: j.duration,
-      parallelism: j.tasks?.total ?? 0,
-      recordsPerSec: 0, // per-job rate would need per-vertex metric calls; shown live in the detail view
-      tasks: upperTasks(j.tasks),
-    }))
-    // Flink returns jobs in an unstable order; sort deterministically so the list doesn't reshuffle.
-    .sort((a: JobSummary, b: JobSummary) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  return (
+    (d.jobs ?? [])
+      .map((j: any): JobSummary => ({
+        id: j.jid,
+        name: j.name,
+        owner: "",
+        status: mapState(j.state),
+        startTime: j["start-time"],
+        durationMs: j.duration,
+        parallelism: j.tasks?.total ?? 0,
+        recordsPerSec: 0, // per-job rate would need per-vertex metric calls; shown live in the detail view
+        tasks: upperTasks(j.tasks),
+      }))
+      // Flink returns jobs in an unstable order; sort deterministically so the list doesn't reshuffle.
+      .sort((a: JobSummary, b: JobSummary) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+  );
 }
 
 export async function vertexSubtasks(id: Identity, jobId: string, vertexId: string): Promise<SubtaskInfo[]> {
@@ -61,9 +74,7 @@ export async function job(id: Identity, jobId: string): Promise<JobDetail | null
   // (sum for throughput, avg for the 0..1000ms/s ratios).
   const metricNames = "numRecordsInPerSecond,numRecordsOutPerSecond,busyTimeMsPerSecond,backPressuredTimeMsPerSecond";
   const metrics = await Promise.all(
-    d.vertices.map((v: any) =>
-      get<any[]>(`/jobs/${jobId}/vertices/${v.id}/subtasks/metrics?get=${metricNames}`, id.user).catch(() => []),
-    ),
+    d.vertices.map((v: any) => get<any[]>(`/jobs/${jobId}/vertices/${v.id}/subtasks/metrics?get=${metricNames}`, id.user).catch(() => [])),
   );
 
   const vertices: Vertex[] = d.vertices.map((v: any, i: number): Vertex => {

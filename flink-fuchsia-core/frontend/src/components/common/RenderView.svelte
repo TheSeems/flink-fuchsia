@@ -40,8 +40,12 @@
       return typeof cleanup === "function" ? cleanup : undefined;
     }
     if (isHtmlView(view)) {
+      // Plugin HTML views own their host element's contents — injecting/clearing innerHTML is the mount
+      // mechanism, not Svelte-managed DOM (Svelte never renders into `host`).
+      // eslint-disable-next-line svelte/no-dom-manipulating
       host.innerHTML = typeof view.html === "function" ? view.html(props) : view.html;
       return () => {
+        // eslint-disable-next-line svelte/no-dom-manipulating
         if (host) host.innerHTML = "";
       };
     }

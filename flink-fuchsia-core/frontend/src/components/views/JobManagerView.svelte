@@ -6,18 +6,17 @@
   import MetricStrip from "../../lib/ui/MetricStrip.svelte";
   import Table from "../../lib/ui/Table.svelte";
 
-  let {
-    overview,
-    config,
-    identity,
-  }: { overview: ClusterOverview; config: ConfigEntry[]; identity: Identity } = $props();
+  let { overview, config, identity }: { overview: ClusterOverview; config: ConfigEntry[]; identity: Identity } = $props();
 
   const editable = $derived(can(identity, "admin"));
 
   // Host + leader come from the Fuchsia server (it runs inside the leading JobManager, so it knows).
   let cluster = $state<ClusterInfo | null>(null);
   $effect(() => {
-    api.cluster(identity).then((c) => (cluster = c)).catch(() => {});
+    api
+      .cluster(identity)
+      .then((c) => (cluster = c))
+      .catch(() => {});
   });
 
   const map = $derived(Object.fromEntries(config.map((c) => [c.key, c.value])));
@@ -35,7 +34,12 @@
 
   <div class="metrics">
     <MetricStrip>
-      <Readout label="Current host" value={cluster?.host ?? "—"} sub={cluster ? cluster.hostname : "job manager"} title={cluster?.hostname ?? ""} />
+      <Readout
+        label="Current host"
+        value={cluster?.host ?? "—"}
+        sub={cluster ? cluster.hostname : "job manager"}
+        title={cluster?.hostname ?? ""}
+      />
       <Readout
         label="Current leader"
         value={cluster?.leaderAddress ?? "—"}

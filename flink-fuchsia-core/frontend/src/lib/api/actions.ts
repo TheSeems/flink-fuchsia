@@ -1,5 +1,5 @@
 // Mutating job actions (cancel / stop / savepoint / rescale) and the rescale-capability probe.
-import { get, headers } from "./http";
+import { headers } from "./http";
 import type { Identity } from "../types";
 
 // Outcome of a mutating action: ok, or denied (403 → RBAC), or failed (with the server's reason).
@@ -44,7 +44,11 @@ async function rescaleJob(user: string | undefined, jobId: string, parallelism: 
   }
   if (!current.ok) {
     const detail = await current.text().catch(() => "");
-    return { ok: false, denied: false, message: `Rescale unavailable (${current.status}) — live rescale needs the adaptive scheduler.${detail ? "\n\n" + detail : ""}` };
+    return {
+      ok: false,
+      denied: false,
+      message: `Rescale unavailable (${current.status}) — live rescale needs the adaptive scheduler.${detail ? "\n\n" + detail : ""}`,
+    };
   }
   const reqs = (await current.json()) as ResourceRequirements;
   const vertices = vertexId ? [vertexId] : Object.keys(reqs);

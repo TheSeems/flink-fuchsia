@@ -53,7 +53,9 @@
           <td class="l">
             {#if tm.heapMaxMb > 0}
               <div class="heap">
-                <div class="bar"><span style="width: {pct}%; background: {pct > 85 ? 'var(--danger)' : pct > 70 ? 'var(--warn)' : running}"></span></div>
+                <div class="bar">
+                  <span style="width: {pct}%; background: {pct > 85 ? 'var(--danger)' : pct > 70 ? 'var(--warn)' : running}"></span>
+                </div>
                 <span class="num heap-t">{heapText(tm.heapUsedMb, tm.heapMaxMb)}</span>
               </div>
             {:else}

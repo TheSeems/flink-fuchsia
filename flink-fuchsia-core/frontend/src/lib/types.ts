@@ -1,14 +1,7 @@
 // Domain model for the Fuchsia UI, decoupled from Flink's REST shapes. `api.ts` maps Flink's
 // responses onto these stable types so components never touch the wire format.
 
-export type JobStatus =
-  | "RUNNING"
-  | "FINISHED"
-  | "FAILED"
-  | "CANCELED"
-  | "RESTARTING"
-  | "SUSPENDED"
-  | "CREATED";
+export type JobStatus = "RUNNING" | "FINISHED" | "FAILED" | "CANCELED" | "RESTARTING" | "SUSPENDED" | "CREATED";
 
 /** A single action the current user may or may not be allowed to perform (matches the backend SPI). */
 export type Permission = "view" | "logs" | "cancel" | "stop" | "savepoint" | "rescale" | "admin";

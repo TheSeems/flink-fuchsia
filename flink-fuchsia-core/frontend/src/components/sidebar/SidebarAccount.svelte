@@ -19,11 +19,31 @@
       <span class="avatar">{current.displayName[0]}</span>
       {#if !collapsed}
         <span class="uname">{current.displayName}</span>
-        <svg class="chev" viewBox="0 0 16 16" width="12" height="12"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <svg class="chev" viewBox="0 0 16 16" width="12" height="12"
+          ><path
+            d="M4 10l4-4 4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >
       {/if}
     </button>
-    <button class="gear" class:on={settingsOpen || settings.paused} onclick={() => ((settingsOpen = !settingsOpen), (whoOpen = false))} title="Settings" aria-label="Settings">
-      <svg viewBox="0 0 24 24" width="16" height="16"><path fill-rule="evenodd" d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.13.22.39.31.62.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.23.09.49 0 .62-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 0 1 8.4 12 3.6 3.6 0 0 1 12 8.4a3.6 3.6 0 0 1 3.6 3.6 3.6 3.6 0 0 1-3.6 3.6z" /></svg>
+    <button
+      class="gear"
+      class:on={settingsOpen || settings.paused}
+      onclick={() => ((settingsOpen = !settingsOpen), (whoOpen = false))}
+      title="Settings"
+      aria-label="Settings"
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16"
+        ><path
+          fill-rule="evenodd"
+          d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.48.48 0 0 0-.59.22L2.74 8.87a.48.48 0 0 0 .12.61l2.03 1.58c-.05.3-.07.62-.07.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.13.22.39.31.62.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.23.09.49 0 .62-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 0 1 8.4 12 3.6 3.6 0 0 1 12 8.4a3.6 3.6 0 0 1 3.6 3.6 3.6 3.6 0 0 1-3.6 3.6z"
+        /></svg
+      >
       {#if settings.paused}<span class="dot" title="Auto-refresh paused"></span>{/if}
     </button>
   </div>
@@ -64,7 +84,9 @@
         <span class="set-lbl">Interval</span>
         <div class="seg">
           {#each REFRESH_OPTIONS as o}
-            <button class="seg-opt num" class:active={settings.intervalMs === o.ms} onclick={() => (settings.intervalMs = o.ms)}>{o.label}</button>
+            <button class="seg-opt num" class:active={settings.intervalMs === o.ms} onclick={() => (settings.intervalMs = o.ms)}
+              >{o.label}</button
+            >
           {/each}
         </div>
       </div>
@@ -78,9 +100,16 @@
       <div class="set-row">
         <span class="set-lbl">Size</span>
         <div class="stepper">
-          <button class="step" onclick={() => nudgeScale(-SCALE_STEP)} disabled={settings.scale <= SCALE_MIN + 0.001} aria-label="Smaller UI">−</button>
+          <button
+            class="step"
+            onclick={() => nudgeScale(-SCALE_STEP)}
+            disabled={settings.scale <= SCALE_MIN + 0.001}
+            aria-label="Smaller UI">−</button
+          >
           <span class="step-val num">{Math.round(settings.scale * 100)}%</span>
-          <button class="step" onclick={() => nudgeScale(SCALE_STEP)} disabled={settings.scale >= SCALE_MAX - 0.001} aria-label="Larger UI">+</button>
+          <button class="step" onclick={() => nudgeScale(SCALE_STEP)} disabled={settings.scale >= SCALE_MAX - 0.001} aria-label="Larger UI"
+            >+</button
+          >
         </div>
       </div>
     </div>
