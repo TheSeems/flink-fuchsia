@@ -15,8 +15,8 @@ val flinkVersion = "1.20.5"
 dependencies {
     // The Fuchsia server-plugin API (FuchsiaServerPlugin, Endpoint, HttpResult, …) is provided at
     // runtime by the fuchsia jar in lib/, so compileOnly here.
-    compileOnly(project(":fuchsia-core"))
-    compileOnly(project(":fuchsia-spi")) // FuchsiaAuthorizer, referenced by PluginContext
+    compileOnly(project(":flink-fuchsia-core"))
+    compileOnly(project(":flink-fuchsia-spi")) // FuchsiaAuthorizer, referenced by PluginContext
     compileOnly("org.apache.flink:flink-core:$flinkVersion") // Configuration, referenced by PluginContext
 }
 

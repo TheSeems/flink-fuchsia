@@ -9,7 +9,7 @@ group = "me.theseems.fuchsia"
 
 dependencies {
     // The SPI is provided at runtime by the fuchsia jar in lib/, so compileOnly.
-    compileOnly(project(":fuchsia-spi"))
+    compileOnly(project(":flink-fuchsia-spi"))
 }
 
 java {

@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation(project(":fuchsia-spi"))
+    implementation(project(":flink-fuchsia-spi"))
     // slf4j for the startup banner; Flink provides it at runtime (in lib/), so compileOnly.
     compileOnly("org.slf4j:slf4j-api:1.7.36")
 }

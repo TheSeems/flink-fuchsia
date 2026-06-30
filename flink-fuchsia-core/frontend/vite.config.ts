@@ -13,7 +13,7 @@ export default defineConfig({
       // (which lives in its own Gradle module, alongside the plugin's backend). Other plugins resolve
       // the same way, so a module can ship both halves.
       $lib: resolve(__dirname, "src/lib"),
-      "@default-auth": resolve(__dirname, "../../plugins/fuchsia-default-auth/ui"),
+      "@default-auth": resolve(__dirname, "../../plugins/flink-fuchsia-default-auth/ui"),
     },
   },
   build: {

@@ -13,14 +13,14 @@
     "baseUrl": ".",
     "paths": {
       "$lib/*": ["src/lib/*"],
-      "@default-auth": ["../../plugins/fuchsia-default-auth/ui/index.ts"]
+      "@default-auth": ["../../plugins/flink-fuchsia-default-auth/ui/index.ts"]
     }
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.svelte",
     "vite.config.ts",
-    "../../plugins/fuchsia-default-auth/ui/**/*.ts",
-    "../../plugins/fuchsia-default-auth/ui/**/*.svelte"
+    "../../plugins/flink-fuchsia-default-auth/ui/**/*.ts",
+    "../../plugins/flink-fuchsia-default-auth/ui/**/*.svelte"
   ]
 }

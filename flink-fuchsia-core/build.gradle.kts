@@ -18,10 +18,10 @@ dependencies {
     annotationProcessor("org.projectlombok:lombok:1.18.34")
 
     // The plugin API (FuchsiaAuthorizer & friends) — compiled against and bundled.
-    implementation(project(":fuchsia-spi"))
+    implementation(project(":flink-fuchsia-spi"))
     // The built-in token authorizer — not compiled against (discovered via ServiceLoader), just
     // bundled into the UI jar so the default auth works out of the box.
-    runtimeOnly(project(":plugins:fuchsia-default-auth"))
+    runtimeOnly(project(":plugins:flink-fuchsia-default-auth"))
 
     // Flink is provided by the cluster (the jar lives in flink/lib) — compileOnly so we link against,
     // but never ship, it. flink-runtime transitively provides the shaded Netty AND shaded Jackson we
