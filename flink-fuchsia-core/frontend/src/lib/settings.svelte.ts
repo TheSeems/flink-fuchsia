@@ -37,6 +37,30 @@ export function nudgeScale(delta: number): void {
   settings.scale = clampScale(settings.scale + delta);
 }
 
+/**
+ * Reflect theme + scale onto the document and persist them. Call once during app init (it registers
+ * the backing $effects). `zoom` scales the whole app uniformly; drag math elsewhere divides pointer
+ * deltas by it to stay 1:1.
+ */
+export function applyAppearance(): void {
+  $effect(() => {
+    document.documentElement.dataset.theme = settings.dark ? "dark" : "light";
+    try {
+      localStorage.setItem("fuchsia-theme", settings.dark ? "dark" : "light");
+    } catch {
+      /* ignore */
+    }
+  });
+  $effect(() => {
+    document.documentElement.style.setProperty("zoom", String(settings.scale));
+    try {
+      localStorage.setItem("fuchsia-scale", String(settings.scale));
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
 export const REFRESH_OPTIONS = [
   { label: "1s", ms: 1000 },
   { label: "2.5s", ms: 2500 },
