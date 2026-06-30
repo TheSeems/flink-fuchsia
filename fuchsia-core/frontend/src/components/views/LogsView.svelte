@@ -1,8 +1,9 @@
 <script lang="ts">
-  import type { Identity } from "../lib/types";
-  import { api } from "../lib/api";
-  import { can } from "../lib/auth";
-  import { bytes } from "../lib/format";
+  import type { Identity } from "../../lib/types";
+  import { api } from "../../lib/api";
+  import { can } from "../../lib/auth";
+  import { bytes } from "../../lib/format";
+  import Button from "../../lib/ui/Button.svelte";
 
   let { identity }: { identity: Identity } = $props();
 
@@ -97,7 +98,7 @@
           <option value={f.name}>{f.name} · {bytes(f.size)}</option>
         {/each}
       </select>
-      <button class="refresh" onclick={refresh} title="Reload">Reload</button>
+      <Button onclick={refresh} title="Reload">Reload</Button>
     </div>
 
     <div class="viewer">
@@ -172,19 +173,6 @@
     background: var(--panel);
     color: var(--ink);
     max-width: 360px;
-  }
-  .refresh {
-    padding: 7px 14px;
-    border: 1px solid var(--line-strong);
-    border-radius: 7px;
-    background: var(--panel);
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .refresh:hover {
-    background: var(--sunken);
   }
   .viewer {
     flex: 1;

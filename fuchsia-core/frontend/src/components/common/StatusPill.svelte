@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { JobStatus } from "../lib/types";
-  import { statusColor } from "../lib/status";
+  import type { JobStatus } from "../../lib/types";
+  import { statusColor } from "../../lib/status";
   let { status, subtle = false }: { status: JobStatus; subtle?: boolean } = $props();
 
   // Flink's status color; soft translucent fill derived from it so it works in light + dark.

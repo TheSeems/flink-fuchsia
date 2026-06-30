@@ -136,7 +136,9 @@ export interface ConfigEntry {
   value: string;
 }
 
-export interface JobDetail extends JobSummary {
+// A job's detail view carries everything the summary does EXCEPT the per-job `tasks` rollup — detail
+// tracks status per vertex instead — so we omit it rather than synthesize an unused field.
+export type JobDetail = Omit<JobSummary, "tasks"> & {
   vertices: Vertex[];
   checkpoint: {
     lastCompletedMs: number | null;
@@ -144,4 +146,4 @@ export interface JobDetail extends JobSummary {
     inProgress: boolean;
     sizeBytes: number;
   };
-}
+};

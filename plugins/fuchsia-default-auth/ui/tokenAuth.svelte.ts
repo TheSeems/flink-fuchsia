@@ -45,5 +45,9 @@ export function clearToken(): void {
 export const tokenAuthProvider: AuthProvider = {
   name: "token",
   currentIdentity: (): Promise<Identity> => api.me(),
-  authHeaders: (): Record<string, string> => (store.token ? { Authorization: `Bearer ${store.token}` } : {}),
+  authHeaders: () => {
+    const h: Record<string, string> = {};
+    if (store.token) h.Authorization = `Bearer ${store.token}`;
+    return h;
+  },
 };

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import type { JobSummary } from "../lib/types";
-  import { duration } from "../lib/format";
-  import { statusColor } from "../lib/status";
-  import StatusPill from "./StatusPill.svelte";
-  import TaskBadge from "./TaskBadge.svelte";
+  import type { JobSummary } from "../../lib/types";
+  import { duration } from "../../lib/format";
+  import { statusColor } from "../../lib/status";
+  import StatusPill from "../common/StatusPill.svelte";
+  import TaskBadge from "../common/TaskBadge.svelte";
 
   let {
     jobs,
@@ -187,16 +187,5 @@
   }
   .dur {
     color: var(--ink-3);
-  }
-  .right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-    flex-shrink: 0;
-  }
-  .rps {
-    font-size: 11px;
-    color: var(--ink-2);
   }
 </style>

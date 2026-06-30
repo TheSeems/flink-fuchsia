@@ -40,7 +40,7 @@ public final class PluginAssetEndpoint implements Endpoint {
             return notFound();
         }
         byte[] body = read(root + "/" + sub);
-        return body == null ? notFound() : new HttpResult(200, StaticFiles.contentType(sub), body);
+        return body == null ? notFound() : HttpResult.of(200, StaticFiles.contentType(sub), body);
     }
 
     private byte[] read(String resource) {
@@ -52,6 +52,6 @@ public final class PluginAssetEndpoint implements Endpoint {
     }
 
     private static HttpResult notFound() {
-        return new HttpResult(404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
+        return HttpResult.of(404, "text/plain", "not found".getBytes(StandardCharsets.UTF_8));
     }
 }

@@ -32,7 +32,7 @@ export default defineConfig({
       ...Object.fromEntries(
         ["/fuchsia", "/overview", "/jobs", "/jobmanager", "/taskmanagers"].map((p) => [
           p,
-          { target: "http://localhost:8081", changeOrigin: true },
+          { target: "http://taxi-agiotage-jobmanager-testing-58.vla.yp-c.yandex.net", changeOrigin: true },
         ]),
       ),
     },
