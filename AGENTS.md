@@ -22,9 +22,10 @@ The differentiator is RBAC: authentication, per-operation permissions, and a UI 
 ```
 flink-fuchsia-spi/        Dependency-free plugin API (no Flink/Netty types). Authorizer authors compile
                     against ONLY this. Package: me.theseems.fuchsia.spi
-flink-fuchsia-core/       The gate + endpoints + the bundled SPA — the deployable UI jar.
+flink-fuchsia-web/        The Svelte 5 SPA (Vite). Built into a resources jar (assets under web/); keeps
+  frontend/         the Node/Vite toolchain out of the Java modules. core bundles this jar.
+flink-fuchsia-core/       The gate + endpoints — the deployable UI jar (bundles the SPA + default-auth).
                     Package: me.theseems.fuchsia.{bootstrap,server}
-  frontend/         The Svelte 5 SPA (Vite). Builds into ../src/main/resources/web (packed in the jar).
 plugins/
   flink-fuchsia-default-auth/       Token authorizer + its UI. BUNDLED into the core jar (default auth).
   flink-fuchsia-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
@@ -38,18 +39,18 @@ Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `1.
 All from the repo root unless noted.
 
 ```bash
-# Build every module jar (the core fat-jar bundles :flink-fuchsia-spi + :flink-fuchsia-default-auth).
-# The Svelte SPA is built automatically (buildFrontend → processResources) and packed into the jar.
+# Build every module jar (the core fat-jar bundles :flink-fuchsia-spi + :flink-fuchsia-web + :flink-fuchsia-default-auth).
+# The Svelte SPA is built automatically (:flink-fuchsia-web's buildFrontend → processResources) and packed into the jar.
 ./gradlew jar
 #   → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar  (the deployable UI jar)
 #   → plugins/*/build/libs/*.jar                              (standalone drop-in plugins)
 
 # Frontend-only dev loop (hot reload). Vite serves on :5173 and proxies API calls to a running
 # cluster's Fuchsia gate on :8081 — no jar rebuild needed for UI work.
-cd flink-fuchsia-core/frontend && npm install && npm run dev
+cd flink-fuchsia-web/frontend && npm install && npm run dev
 
 # Type-check the frontend.
-cd flink-fuchsia-core/frontend && npm run check
+cd flink-fuchsia-web/frontend && npm run check
 
 # If you already ran `npm run build` and only want to repackage, skip the npm steps:
 ./gradlew jar -x buildFrontend -x npmInstall
@@ -75,7 +76,7 @@ cd flink-fuchsia-core/frontend && npm run check
 - **Authorizer discovery.** `FuchsiaAuthorizer`s are found via `ServiceLoader`. A non-fallback
   authorizer wins; a `FallbackAuthorizer` (the bundled token auth) is used only if it's the only one;
   if none, deny-all. The marker is checked without constructing the authorizer.
-- **The SPA** (`flink-fuchsia-core/frontend`) talks to the gate over the same origin. It models Flink's REST
+- **The SPA** (`flink-fuchsia-web/frontend`) talks to the gate over the same origin. It models Flink's REST
   shapes into stable internal types (`src/lib/api.ts`, `types.ts`) and is theme-able / plugin-able.
 
 ## Conventions
@@ -149,7 +150,7 @@ info, and Flink `Configuration`.
 
 Plugins that should be part of the core bundle (like the default token-auth UI) live as TS/Svelte under
 their module's `ui/` dir and are imported at SPA build time (see the `@default-auth` alias in
-`flink-fuchsia-core/frontend/vite.config.ts`). Auth UIs register through `registerAuthPlugin` (see
+`flink-fuchsia-web/frontend/vite.config.ts`). Auth UIs register through `registerAuthPlugin` (see
 `src/lib/auth-registry.svelte.ts`) and contribute the account-menu control (token prompt / sign-out).
 Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA rebuild).
 
@@ -158,7 +159,7 @@ Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA
 - **Do not read or grep `.local/` or `.flink-src/`.** They are a full Flink distribution (~1 GB) and
   vendored Flink sources (~280 MB), kept locally for manual testing/reference and **git-ignored**. They
   will blow up search results and context.
-- `flink-fuchsia-core/src/main/resources/web/` is **generated** by the frontend build — never hand-edit it;
+- `flink-fuchsia-web/src/main/resources/web/` is **generated** by the frontend build — never hand-edit it;
   it's git-ignored.
 - Flink REST casing trap: `/jobs/overview` returns `tasks` with **lower-case** state keys
   (`{running: 66}`) while `/jobs/:id` vertices use **UPPER-CASE** (`{RUNNING: 2}`). `api.ts` normalizes
