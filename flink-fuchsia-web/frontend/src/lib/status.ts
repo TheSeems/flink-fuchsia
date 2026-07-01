@@ -1,5 +1,5 @@
-// Job/subtask status colors — copied verbatim from Flink's web dashboard (config.service.ts COLOR_MAP)
-// so Fuchsia matches the upstream scheme. Keyed by raw Flink status (the subtask partition uses these).
+// Job/subtask status colors, copied verbatim from Flink's web dashboard (config.service.ts COLOR_MAP)
+// so Fuchsia matches upstream. Keyed by raw Flink status.
 export const STATUS_COLORS: Record<string, string> = {
   RUNNING: "#52c41a",
   FAILED: "#f5222d",
@@ -12,7 +12,7 @@ export const STATUS_COLORS: Record<string, string> = {
   SCHEDULED: "#722ed1",
   RESTARTING: "#13c2c2",
   INITIALIZING: "#738df8",
-  // Not in Flink's map (it has no SUSPENDED job-badge color); amber keeps it visible.
+  // Flink has no SUSPENDED badge color; amber keeps it visible.
   SUSPENDED: "#faad14",
 };
 

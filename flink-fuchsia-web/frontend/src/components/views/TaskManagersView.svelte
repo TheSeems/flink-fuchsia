@@ -7,15 +7,14 @@
 
   let { tms }: { tms: TaskManager[] } = $props();
 
-  // Match the jobs view: Flink's bright RUNNING green, not the darker --ok token.
+  // Flink's bright RUNNING green, not the darker --ok token (matches the jobs view).
   const running = statusColor("RUNNING");
 
   const slotsFree = $derived(tms.reduce((a, t) => a + t.slotsFree, 0));
   const slotsTotal = $derived(tms.reduce((a, t) => a + t.slotsTotal, 0));
   const cores = $derived(tms.reduce((a, t) => a + t.cpuCores, 0));
 
-  // Used and max share one unit (picked from the max) and equal precision, so the printed
-  // ratio always agrees with the bar — e.g. "348 / 512 MB" for a 68% bar, not "0.3 / 1 GB".
+  // Used + max share one unit and precision so the printed ratio matches the bar (e.g. "348 / 512 MB", not "0.3 / 1 GB").
   function heapText(usedMb: number, maxMb: number): string {
     return maxMb >= 1024
       ? `${(usedMb / 1024).toFixed(1)} / ${(maxMb / 1024).toFixed(1)} GB`

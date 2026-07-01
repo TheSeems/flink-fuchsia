@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Job detail shell: header + actions + rescale dialog + tab bar. Each tab's content (and its data
-  // loading) lives in its own component.
+  // Job detail shell: header, actions, rescale dialog, tab bar. Each tab's content lives in its own component.
   import type { Identity, JobDetail, Permission, Vertex } from "../../lib/types";
   import { can, denyReason } from "../../lib/auth";
   import { api } from "../../lib/api";
@@ -29,7 +28,7 @@
 
   type Tab = "overview" | "checkpoints" | "exceptions" | "configuration";
   const TAB_IDS: Tab[] = ["overview", "checkpoints", "exceptions", "configuration"];
-  // The active tab lives in the shared route store, so it's part of the shareable URL.
+  // Active tab lives in the route store so it's part of the shareable URL.
   const tab = $derived<Tab>(TAB_IDS.includes(nav.tab as Tab) ? (nav.tab as Tab) : "overview");
   function setTab(t: Tab) {
     nav.tab = t;
@@ -56,15 +55,14 @@
     onaction(res.message || (res.ok ? `${a.label} requested` : `${a.label} failed`), res.ok);
   }
 
-  // Rescale opens a dialog to pick the new parallelism. Target is the whole job, or one operator (when
-  // opened from the vertex inspector) — then only that vertex's parallelism changes.
+  // Rescale target is the whole job, or one operator when opened from the vertex inspector.
   let rescaleOpen = $state(false);
   let rescaleValue = $state(1);
   let rescaleBusy = $state(false);
   let rescaleError = $state<string | null>(null);
   let rescaleTarget = $state<{ id: string; name: string; current: number } | null>(null);
 
-  // Rescale only works on the adaptive scheduler — probe once per job and hide the buttons otherwise.
+  // Rescale needs the adaptive scheduler — probe once per job, hide the buttons otherwise.
   let canRescale = $state(false);
   let probedId = "";
   $effect(() => {
@@ -100,7 +98,7 @@
       rescaleOpen = false;
       onaction(rescaleTarget ? "Operator rescale requested" : "Rescale requested", true);
     } else {
-      // Keep the dialog open and show the full server message (it may be a long stack trace).
+      // Keep the dialog open; show the full server message (may be a long stack trace).
       rescaleError = res.message;
       onaction(res.denied ? res.message : "Rescale failed", false);
     }

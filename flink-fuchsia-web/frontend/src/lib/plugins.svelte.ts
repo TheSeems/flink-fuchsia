@@ -1,5 +1,5 @@
-// UI plugin API — external modules contribute a sidebar entry + view, rendered like a built-in section.
-// Plugins register at build time (imported into the SPA) or at runtime (jar-loaded via window.Fuchsia).
+// UI plugin API — a module contributes a sidebar entry + view, rendered like a built-in section.
+// Registered at build time (imported into the SPA) or at runtime (jar-loaded via window.Fuchsia).
 import type { Identity } from "./types";
 import type { PluginView } from "./plugin-view";
 
@@ -17,7 +17,7 @@ export interface FuchsiaUiPlugin {
   order?: number;
 }
 
-// Reactive so the Sidebar/shell update if a plugin registers after first paint (e.g. async load).
+// Reactive so the shell updates if a plugin registers after first paint (async load).
 const registry = $state<FuchsiaUiPlugin[]>([]);
 
 /** Register a UI plugin. Idempotent by id. Call at startup or after importing a remote module. */
@@ -32,8 +32,8 @@ export function uiPlugins(identity?: Identity | null): FuchsiaUiPlugin[] {
   return registry.filter((p) => !identity || !p.visible || p.visible(identity));
 }
 
-// A logs provider replaces the built-in Logs section in place (mirrors registerAuthPlugin). Its view
-// renders instead of LogsView, or is a LinkView that opens an external logs UI in a new tab.
+// A logs provider replaces the built-in Logs section: its view renders instead of LogsView, or is a
+// LinkView that opens an external logs UI in a new tab.
 export interface LogsProvider {
   /** Nav label; defaults to "Logs". */
   label?: string;

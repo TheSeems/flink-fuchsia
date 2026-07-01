@@ -1,6 +1,4 @@
 <script lang="ts">
-  // Overview tab: metric strip, dataflow graph, per-operator table, and the inspector for a selected
-  // operator. Owns the selection + subtask loading.
   import type { Identity, JobDetail, SubtaskInfo, Vertex } from "../../lib/types";
   import { can } from "../../lib/auth";
   import { api } from "../../lib/api";
@@ -31,7 +29,6 @@
   const selectedVertex = $derived(expanded ? (job.vertices.find((v) => v.id === expanded) ?? null) : null);
   function select(id: string | null) {
     expanded = id;
-    // Bring the inspector into view (no-op if it's already on screen).
     if (id)
       requestAnimationFrame(() => document.getElementById("vertex-inspector")?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
   }
@@ -48,8 +45,8 @@
       .catch(() => {});
   });
 
-  // Current event-time watermark of the selected operator (min across its subtasks). Refreshes on poll
-  // for liveness; cleared only when a different operator is opened, so it doesn't blank each tick.
+  // Event-time watermark of the selected operator. Cleared only when a different operator is opened,
+  // so it doesn't blank each poll tick.
   let watermark = $state<number | null>(null);
   let wmFor = "";
   $effect(() => {
@@ -71,7 +68,7 @@
       })
       .catch(() => {});
   });
-  // Collapse the open operator row when a different job is opened (guard on the id, not the poll object).
+  // Collapse the open operator row when a different job opens (guard on id, not the poll object).
   let lastId = $state("");
   $effect(() => {
     if (job.id !== lastId) {
@@ -254,7 +251,7 @@
   .legend i:first-child {
     margin-left: 0;
   }
-  /* Throughput swatch: a dotted line echoing the animated (green) flow dots between operators. */
+  /* Dotted line echoing the animated flow dots between operators. */
   .legend i.flow {
     width: 16px;
     height: 0;
@@ -348,7 +345,6 @@
     font-size: 12px;
   }
 
-  /* Vertex inspector — the single detail surface for a node clicked in the graph (or a row). */
   .inspector {
     margin-top: 16px;
     background: var(--panel);

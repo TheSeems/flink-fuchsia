@@ -13,8 +13,8 @@
     value: string;
     sub?: string;
     accent?: boolean;
-    tone?: string; // color override for the value
-    title?: string; // hover text, e.g. the full FQDN behind a short value
+    tone?: string;
+    title?: string;
     trail?: Snippet;
   } = $props();
 </script>

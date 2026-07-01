@@ -7,7 +7,7 @@ function initialDark(): boolean {
   }
 }
 
-// Whole-UI zoom. Defaults a step up from browser 100% — the dense default read as tiny on hi-dpi.
+// Whole-UI zoom. Defaults above 100% — the dense layout reads as tiny on hi-dpi.
 export const SCALE_MIN = 0.8;
 export const SCALE_MAX = 1.8;
 export const SCALE_STEP = 0.05;
@@ -38,9 +38,8 @@ export function nudgeScale(delta: number): void {
 }
 
 /**
- * Reflect theme + scale onto the document and persist them. Call once during app init (it registers
- * the backing $effects). `zoom` scales the whole app uniformly; drag math elsewhere divides pointer
- * deltas by it to stay 1:1.
+ * Reflect theme + scale onto the document and persist them. Call once during app init. `zoom` scales the
+ * whole app uniformly; drag math elsewhere divides pointer deltas by it to stay 1:1.
  */
 export function applyAppearance(): void {
   $effect(() => {

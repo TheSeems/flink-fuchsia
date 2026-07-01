@@ -10,7 +10,7 @@
 
   const editable = $derived(can(identity, "admin"));
 
-  // Host + leader come from the Fuchsia server (it runs inside the leading JobManager, so it knows).
+  // Host + leader come from the Fuchsia server (it runs inside the leading JobManager).
   let cluster = $state<ClusterInfo | null>(null);
   $effect(() => {
     api
@@ -86,7 +86,7 @@
     margin: 0 0 18px;
     letter-spacing: -0.01em;
   }
-  /* MetricStrip has no margin of its own; this wrapper spaces each strip from the next surface. */
+  /* MetricStrip has no margin of its own; this wrapper spaces each strip. */
   .metrics {
     margin-bottom: 24px;
   }

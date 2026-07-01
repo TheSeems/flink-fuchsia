@@ -77,7 +77,7 @@
   .section-h {
     margin: 28px 0 12px;
   }
-  /* Name column absorbs the slack so the numeric columns pack to the right without gaps. */
+  /* Name column absorbs the slack so numeric columns pack right. */
   :global(.page th:first-child),
   :global(.page td:first-child) {
     width: 100%;

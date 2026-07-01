@@ -1,5 +1,5 @@
-// Domain model for the Fuchsia UI, decoupled from Flink's REST shapes. `api.ts` maps Flink's
-// responses onto these stable types so components never touch the wire format.
+// Domain model for the UI, decoupled from Flink's REST shapes; `api.ts` maps responses onto these so
+// components never touch the wire format.
 
 export type JobStatus = "RUNNING" | "FINISHED" | "FAILED" | "CANCELED" | "RESTARTING" | "SUSPENDED" | "CREATED";
 
@@ -170,8 +170,7 @@ export interface ConfigEntry {
   value: string;
 }
 
-// A job's detail view carries everything the summary does EXCEPT the per-job `tasks` rollup — detail
-// tracks status per vertex instead — so we omit it rather than synthesize an unused field.
+// Everything JobSummary has except the per-job `tasks` rollup — detail tracks status per vertex instead.
 export type JobDetail = Omit<JobSummary, "tasks"> & {
   vertices: Vertex[];
   checkpoint: {

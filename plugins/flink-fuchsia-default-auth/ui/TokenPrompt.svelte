@@ -2,8 +2,8 @@
   import type { Identity } from "$lib/types";
   import { setToken, clearToken, hasToken } from "./tokenAuth.svelte";
 
-  // Rendered as content inside the host's user-card menu — so it shows just the relevant action
-  // (sign out for an admin, token entry for anonymous), no trigger/pill of its own.
+  // Rendered inside the host's user-card menu: just the relevant action (sign out for admin, token
+  // entry for anonymous), no trigger/pill of its own.
   let { identity }: { identity: Identity } = $props();
 
   let value = $state("");
@@ -88,7 +88,7 @@
   .act:hover {
     background: color-mix(in srgb, var(--accent) 88%, black);
   }
-  /* Sign out is a quiet, non-destructive-looking action rather than a loud accent button. */
+  /* Sign out stays quiet rather than a loud accent button. */
   .act.out {
     background: var(--sunken);
     color: var(--ink-2);

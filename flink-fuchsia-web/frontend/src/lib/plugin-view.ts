@@ -1,5 +1,5 @@
-// What a plugin renders. Build-time plugins provide a Svelte Component; runtime (jar-loaded) plugins
-// provide a framework-agnostic mount function, so they needn't share the host's Svelte instance.
+// What a plugin renders. Build-time plugins give a Svelte Component; runtime (jar-loaded) plugins give a
+// framework-agnostic mount function, so they needn't share the host's Svelte instance.
 import type { Component } from "svelte";
 import type { Identity } from "./types";
 
@@ -16,14 +16,14 @@ export interface HtmlView {
 }
 
 export interface IframeView {
-  /** URL of a standalone HTML page, embedded in a sandboxed iframe. Same-origin, so it can call the
-   *  gated API (/fuchsia/me, /jobs/…) with the user's session. */
+  /** Standalone HTML page in a sandboxed iframe. Same-origin, so it can call the gated API with the
+   *  user's session. */
   src: string;
 }
 
 export interface LinkView {
-  /** An external URL. Selecting the nav entry opens it in a new tab (with an ↗ indicator) instead
-   *  of rendering — for dashboards behind their own SSO that can't be framed. */
+  /** External URL opened in a new tab instead of rendered — for dashboards behind their own SSO that
+   *  can't be framed. */
   href: string;
 }
 

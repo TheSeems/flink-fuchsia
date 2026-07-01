@@ -1,6 +1,5 @@
-// Shared HTTP plumbing for the Flink/Fuchsia adapter: auth headers + a typed GET. Credentials come from
-// the active auth provider (SSO / cookie token / the demo persona header), so they flow to both
-// Fuchsia's endpoints and the forwarded Flink REST API, and the server enforces RBAC.
+// Auth headers + a typed GET. Credentials come from the active auth provider and ride EVERY request, so
+// the server enforces RBAC on both /fuchsia/* and the forwarded Flink REST API.
 import { activeProvider } from "../auth-registry.svelte";
 
 export function headers(user?: string): Record<string, string> {

@@ -2,10 +2,10 @@
 import { headers } from "./http";
 import type { Identity } from "../types";
 
-// Outcome of a mutating action: ok, or denied (403 → RBAC), or failed (with the server's reason).
+// ok, or denied (403 → RBAC), or failed (with the server's reason).
 export type ActionResult = { ok: boolean; denied: boolean; message: string };
 
-/** Turn a Flink response into an ActionResult. `verb` names the action for ok/error messages. */
+/** `verb` names the action for ok/error messages. */
 async function actionResult(verb: string, res: Response): Promise<ActionResult> {
   if (res.status === 403) {
     const body = await res.json().catch(() => ({}) as { error?: string });
@@ -30,10 +30,9 @@ async function sendAction(user: string | undefined, verb: string, method: string
 type ResourceRequirements = Record<string, { parallelism: { lowerBound: number; upperBound: number } }>;
 
 /**
- * Live rescale via the adaptive scheduler's resource-requirements endpoint (FLIP-291): read the current
- * per-vertex parallelism map, pin the target(s) to `parallelism`, and PUT it back. A JSON body (no query
- * string) so proxies can't mangle it; the classic ?parallelism= rescaling endpoint is gone. With a
- * `vertexId` only that operator is rescaled, otherwise the whole job.
+ * Live rescale via the adaptive scheduler's resource-requirements endpoint (FLIP-291): GET the current
+ * per-vertex parallelism map, pin the target(s), PUT it back. JSON body (not the gone ?parallelism=
+ * query) so proxies can't mangle it. A `vertexId` scopes to one operator, else the whole job.
  */
 async function rescaleJob(user: string | undefined, jobId: string, parallelism: number, vertexId?: string): Promise<ActionResult> {
   const endpoint = `/jobs/${jobId}/resource-requirements`;
@@ -73,8 +72,8 @@ export async function action(id: Identity, jobId: string, action: string, params
 }
 
 /**
- * Whether this job can be rescaled at runtime: true only on the adaptive scheduler, which is exactly
- * when the resource-requirements endpoint answers (the default scheduler 500s / older Flink 404s).
+ * Rescalable at runtime only on the adaptive scheduler — exactly when resource-requirements answers
+ * (default scheduler 500s / older Flink 404s).
  */
 export async function jobRescalable(id: Identity, jobId: string): Promise<boolean> {
   try {

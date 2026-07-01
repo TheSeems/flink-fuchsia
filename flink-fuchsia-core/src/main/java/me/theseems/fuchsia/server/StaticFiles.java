@@ -24,7 +24,7 @@ public final class StaticFiles {
     public static HttpResult serve(String path) {
         String p = path.startsWith("/") ? path.substring(1) : path;
         if (p.isEmpty()) {
-            p = "index.html"; // the document request ("/") is the SPA shell
+            p = "index.html";
         }
         if (p.contains("..")) {
             return HttpResult.of(400, "text/plain", "bad path".getBytes(StandardCharsets.UTF_8));
@@ -33,14 +33,13 @@ public final class StaticFiles {
         if (direct != null) {
             return HttpResult.of(200, contentType(p), direct);
         }
-        // A missing file 404s — we must NOT fall back to index.html for an asset, or the browser gets the
-        // SPA shell (HTML) for a .css/.js and silently "becomes" the app (e.g. lands on /overview). The app
-        // uses hash routing, so the only document path is "/" → index.html, served directly above.
+        // Missing files 404 — never fall back to index.html for an asset, or the browser gets the SPA
+        // shell for a .css/.js. Hash routing means "/" is the only document path (served above).
         String body = p.equals("index.html") ? "Fuchsia UI assets not bundled" : "not found: " + path;
         return HttpResult.of(404, "text/plain", body.getBytes(StandardCharsets.UTF_8));
     }
 
-    /** Try the resource on both the class's own loader and the thread-context loader (Flink may differ). */
+    /** Try both the class's own loader and the thread-context loader (Flink may differ). */
     private static byte[] read(String name) {
         for (ClassLoader cl : new ClassLoader[] {
                 StaticFiles.class.getClassLoader(), Thread.currentThread().getContextClassLoader()}) {

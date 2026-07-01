@@ -11,9 +11,8 @@ import me.theseems.fuchsia.server.RequestContext;
 import me.theseems.fuchsia.server.StaticFiles;
 
 /**
- * Serves one plugin's bundled static assets under {@code /fuchsia/ext/<id>/}, mapping the URL sub-path
- * to a classpath resource under the plugin's {@code assetRoot}. Reads through the plugin's own
- * classloader, so each plugin's resources are isolated. Content-type by extension; path-traversal safe.
+ * Serves one plugin's static assets under {@code /fuchsia/ext/<id>/}, mapping the sub-path to a
+ * resource under {@code assetRoot}. Reads through the plugin's own classloader for isolation.
  */
 public final class PluginAssetEndpoint implements Endpoint {
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  // Sidebar nav glyphs, keyed by name; unknown names fall back to a generic plugin glyph.
   let { name }: { name: string } = $props();
 </script>
 

@@ -1,5 +1,5 @@
-// Job-scoped reads: the job list, a job's dataflow + live metrics, and the per-tab detail (subtasks,
-// checkpoints, exceptions, config, watermarks). All Flink-shape mapping into our stable types lives here.
+// Job-scoped reads: the job list, a job's dataflow + live metrics, and per-tab detail (subtasks,
+// checkpoints, exceptions, config, watermarks).
 import { get } from "./http";
 import { num, mapState, upperTasks } from "./normalize";
 import type {
@@ -27,10 +27,10 @@ export async function jobs(id: Identity): Promise<JobSummary[]> {
         startTime: j["start-time"],
         durationMs: j.duration,
         parallelism: j.tasks?.total ?? 0,
-        recordsPerSec: 0, // per-job rate would need per-vertex metric calls; shown live in the detail view
+        recordsPerSec: 0, // per-job rate needs per-vertex metric calls; shown live in the detail view
         tasks: upperTasks(j.tasks),
       }))
-      // Flink returns jobs in an unstable order; sort deterministically so the list doesn't reshuffle.
+      // Flink's job order is unstable; sort deterministically so the list doesn't reshuffle.
       .sort((a: JobSummary, b: JobSummary) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
   );
 }
@@ -70,8 +70,8 @@ export async function job(id: Identity, jobId: string): Promise<JobDetail | null
     }
   }
 
-  // live per-vertex rates / busy / backpressure — aggregated across subtasks by Flink
-  // (sum for throughput, avg for the 0..1000ms/s ratios).
+  // Live per-vertex rates/busy/backpressure — Flink aggregates across subtasks (sum for throughput,
+  // avg for the 0..1000ms/s ratios).
   const metricNames = "numRecordsInPerSecond,numRecordsOutPerSecond,busyTimeMsPerSecond,backPressuredTimeMsPerSecond";
   const metrics = await Promise.all(
     d.vertices.map((v: any) => get<any[]>(`/jobs/${jobId}/vertices/${v.id}/subtasks/metrics?get=${metricNames}`, id.user).catch(() => [])),
@@ -168,7 +168,7 @@ export async function jobCheckpointConfig(id: Identity, jobId: string): Promise<
   };
 }
 
-/** One checkpoint's per-operator breakdown. Tasks are keyed by vertex id; the UI resolves names. */
+/** One checkpoint's per-operator breakdown; tasks keyed by vertex id (the UI resolves names). */
 export async function jobCheckpointDetail(id: Identity, jobId: string, checkpointId: number): Promise<CheckpointDetail> {
   const d = await get<any>(`/jobs/${jobId}/checkpoints/details/${checkpointId}`, id.user);
   const tasks = Object.entries((d.tasks ?? {}) as Record<string, any>).map(([vertexId, t]) => ({

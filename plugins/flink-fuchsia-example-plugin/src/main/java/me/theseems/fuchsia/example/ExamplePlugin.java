@@ -4,10 +4,8 @@ import java.util.List;
 import me.theseems.fuchsia.server.FuchsiaServerPlugin;
 
 /**
- * Reference runtime plugin. Declares an id, a classpath asset dir, and one frontend module — the host
- * serves the assets under /fuchsia/ext/example/ and advertises the module in the manifest. The SPA
- * imports it at startup and it registers a UI view via {@code window.Fuchsia}. No handler code, no
- * SPA rebuild — drop the jar in lib/.
+ * Reference runtime plugin: declares an id, asset dir, and frontend module. The host serves the assets
+ * under /fuchsia/ext/example/ and advertises the module; the SPA imports it at startup. No SPA rebuild.
  */
 public final class ExamplePlugin implements FuchsiaServerPlugin {
 

@@ -1,5 +1,4 @@
 <script lang="ts">
-  // Renders a plugin view: a Svelte component, a mount function, or an HTML string/template.
   import type { Component } from "svelte";
   import type { Identity } from "../../lib/types";
   import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "../../lib/plugin-view";
@@ -11,9 +10,8 @@
   let frame = $state<HTMLIFrameElement>();
   const custom = $derived(isMountView(view) || isHtmlView(view));
 
-  // Plugin iframes don't inherit the host's <html data-theme>, so we hand the theme over: the initial
-  // value rides in the src hash (no first-paint flash), later toggles are pushed via postMessage (no
-  // reload). A cooperating page reads #__fuchsiaTheme=… and listens for { type: "fuchsia-theme" }.
+  // Iframes don't inherit <html data-theme>: initial theme rides in the src hash (no first-paint
+  // flash), later toggles push via postMessage. A cooperating page reads #__fuchsiaTheme=… + the msg.
   const initialTheme = settings.dark ? "dark" : "light";
   const framedSrc = $derived(isIframeView(view) ? withTheme(view.src, initialTheme) : "");
 
@@ -40,8 +38,7 @@
       return typeof cleanup === "function" ? cleanup : undefined;
     }
     if (isHtmlView(view)) {
-      // Plugin HTML views own their host element's contents — injecting/clearing innerHTML is the mount
-      // mechanism, not Svelte-managed DOM (Svelte never renders into `host`).
+      // Plugin HTML views own `host` — innerHTML is the mount mechanism, not Svelte-managed DOM.
       // eslint-disable-next-line svelte/no-dom-manipulating
       host.innerHTML = typeof view.html === "function" ? view.html(props) : view.html;
       return () => {
@@ -53,8 +50,7 @@
 </script>
 
 {#if isIframeView(view)}
-  <!-- Sandbox the plugin view, granting only what embedded apps need: scripts + same-origin to call
-       the gated API, forms, and popups (incl. escape-sandbox, for an SSO redirect that refuses framing). -->
+  <!-- same-origin lets the view call the gated API; escape-sandbox popup allows an SSO redirect that refuses framing. -->
   <iframe
     bind:this={frame}
     class="plugin-frame"

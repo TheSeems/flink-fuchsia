@@ -1,7 +1,5 @@
-// The cluster/job data layer: holds the polled cluster snapshot (overview, jobs, task managers, JM
-// config) and the selected job's detail, and owns the refresh logic + its sequencing guards. App wires
-// it to its identity / selection / poll-tick and just reads the reactive fields — keeping the component
-// about layout and navigation, not data plumbing.
+// The cluster/job data layer: the polled cluster snapshot + selected job's detail, plus the refresh
+// logic and its sequencing guards. App wires in identity/selection/poll-tick and reads the fields.
 import { api } from "./api";
 import { prune, pushSample } from "./history.svelte";
 import type { ClusterOverview, ConfigEntry, Identity, JobDetail, JobSummary, TaskManager } from "./types";
@@ -22,7 +20,7 @@ export function createClusterStore(deps: ClusterStoreDeps) {
   let error = $state<string | null>(null);
 
   // Non-reactive sequencing guards: drop stale/overlapping responses so a slow poll can't overwrite
-  // fresh data or paint a stale user.
+  // fresh data.
   let clusterGen = 0;
   let detailGen = 0;
   let clusterBusy = false;
@@ -53,8 +51,7 @@ export function createClusterStore(deps: ClusterStoreDeps) {
   }
 
   async function refreshDetail(id: Identity, jid: string, force = false) {
-    // Background polls don't overlap, but a job switch forces through so the click loads immediately
-    // instead of waiting out an in-flight poll.
+    // Background polls don't overlap; a job switch forces through so the click loads immediately.
     if (detailBusy && !force) return;
     detailBusy = true;
     const gen = ++detailGen;
@@ -63,7 +60,7 @@ export function createClusterStore(deps: ClusterStoreDeps) {
       if (gen !== detailGen || deps.selectedId() !== jid || deps.identity()?.user !== id.user) return;
       detail = d;
       if (d) {
-        // Transient lookup of the metric keys still in use this tick; not reactive state.
+        // Metric keys still in use this tick; transient, not reactive state.
         // eslint-disable-next-line svelte/prefer-svelte-reactivity
         const active = new Set<string>(["global"]);
         pushSample("global", d.recordsPerSec);
@@ -81,7 +78,7 @@ export function createClusterStore(deps: ClusterStoreDeps) {
     }
   }
 
-  // Cluster poll — doesn't read selectedId, so selecting a job won't re-fetch the whole cluster.
+  // Cluster poll — doesn't read selectedId, so selecting a job won't refetch the whole cluster.
   $effect(() => {
     deps.tick();
     const id = deps.identity();
@@ -99,7 +96,7 @@ export function createClusterStore(deps: ClusterStoreDeps) {
       return;
     }
     if (jid !== detailJid) {
-      // Switched jobs: drop old detail so the view shows "Loading" in sync, and fetch now not next poll.
+      // Switched jobs: drop old detail so the view shows "Loading", and fetch now not next poll.
       detail = null;
       detailJid = jid;
       refreshDetail(id, jid, true);

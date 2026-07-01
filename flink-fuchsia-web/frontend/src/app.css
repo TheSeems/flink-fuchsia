@@ -1,5 +1,4 @@
 :root {
-  /* Clean light neutral canvas with crisp raised white panels and defined hairlines */
   --canvas: #f3f4f6;
   --panel: #ffffff;
   --sunken: #eef0f3;
@@ -10,7 +9,7 @@
   --ink-2: #525862;
   --ink-3: #727983;
 
-  /* Flink/ng-zorro primary blue (#1890ff) — familiar to existing Flink dashboard users. */
+  /* Flink/ng-zorro primary blue — familiar to existing Flink dashboard users. */
   --accent: #1890ff;
   --accent-soft: #e6f4ff;
   --accent-line: #91caff;
@@ -61,7 +60,6 @@
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.3);
   --shadow-pop: 0 10px 34px rgba(0, 0, 0, 0.55);
 
-  /* surface colors for components that can't use a token directly */
   --surface: #171a20;
   --surface-2: #12151a;
   --grid-dot: #2c323b;
@@ -100,7 +98,7 @@ button {
   font-family: inherit;
 }
 
-/* Telemetry vernacular: tiny uppercase mono labels and tabular numerals */
+/* Tiny uppercase mono labels + tabular numerals. */
 .eyebrow {
   font-family: var(--mono);
   font-size: 10.5px;

@@ -1,6 +1,4 @@
 <script lang="ts">
-  // Checkpoints tab: counts, state-size/duration trends, the checkpoint history, and a per-operator
-  // detail for a selected checkpoint.
   import { untrack } from "svelte";
   import type { CheckpointConfig, CheckpointDetail, Identity, JobDetail } from "../../lib/types";
   import { api } from "../../lib/api";
@@ -18,7 +16,7 @@
   // Oldest→newest for the trend sparklines.
   const cpHistory = $derived(checkpoints ? [...checkpoints.history].sort((a, b) => a.triggerTimestamp - b.triggerTimestamp) : []);
 
-  // Checkpoint config is static for a job — fetch once per job (not on every poll, which would flicker).
+  // Config is static per job — fetch once, not on every poll (which would flicker).
   let cpConfig = $state<CheckpointConfig | null>(null);
   let cfgFor = "";
   $effect(() => {
@@ -34,8 +32,8 @@
       .catch(() => {});
   });
 
-  // Selected checkpoint → its per-operator breakdown. Completed checkpoints are immutable, so this
-  // depends only on the selection (job.id is read untracked) — no refetch/flicker on each poll.
+  // Completed checkpoints are immutable, so the per-operator breakdown depends only on the selection
+  // (job.id read untracked) — no refetch/flicker on each poll.
   let selectedCp = $state<number | null>(null);
   let cpDetail = $state<CheckpointDetail | null>(null);
   let cpDetailErr = $state(false);
@@ -236,7 +234,7 @@
     box-shadow: inset 3px 0 0 var(--accent);
   }
 
-  /* Inline expansion row: kill the kit cell's padding so the inset fills it. */
+  /* Kill the kit cell's padding so the inset fills the expansion row. */
   .pane :global(td.cp-cell) {
     padding: 0;
     background: var(--sunken);
@@ -261,7 +259,7 @@
     color: var(--ink);
     font-weight: 600;
   }
-  /* Pushed to the far right of the stats row so it reads as a label, not a stray chip mid-line. */
+  /* Far right of the stats row so it reads as a label, not a stray mid-line chip. */
   .cp-type {
     margin-left: auto;
     font-family: var(--mono);
@@ -273,7 +271,7 @@
     padding: 2px 7px;
     border-radius: 999px;
   }
-  /* A quiet labelled line, not a boxed input — the path is reference info, not a control. */
+  /* A quiet labelled line, not a boxed input — reference info, not a control. */
   .cp-path {
     display: flex;
     align-items: baseline;
@@ -290,8 +288,7 @@
     font-size: 11px;
     color: var(--ink-2);
   }
-  /* Per-operator breakdown as a borderless grid that sits flush on the inset (only shown for ≥2
-     operators; a single operator's numbers are already the job-wide stats above). */
+  /* Only shown for ≥2 operators; a single operator's numbers already equal the job-wide stats above. */
   .op-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto auto auto auto;
@@ -304,7 +301,6 @@
     text-align: right;
     border-bottom: 1px solid var(--line);
   }
-  /* Operator column left-aligned; outer edges flush with the rest of the inset content. */
   .op-h.l,
   .op-c.name {
     text-align: left;

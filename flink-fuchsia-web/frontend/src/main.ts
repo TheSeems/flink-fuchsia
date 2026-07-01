@@ -9,14 +9,12 @@ import { tokenAuthPlugin } from "@default-auth";
 // Publish window.Fuchsia so runtime-loaded plugin modules can register themselves.
 exposeRuntime();
 
-// Built-in token auth is the default; a deployment's own auth plugin registers here too and, being
-// non-default, takes precedence.
+// Default auth; a deployment's own (non-default) auth plugin takes precedence.
 registerAuthPlugin(tokenAuthPlugin);
 
 const app = mount(App, { target: document.getElementById("app")! });
 
-// Load plugins advertised by the server (jars in lib/). Fire-and-forget: the registries are reactive,
-// so plugins that register after mount still appear.
+// Load server-advertised plugins (jars in lib/). Fire-and-forget — registries are reactive.
 loadServerPlugins();
 
 export default app;

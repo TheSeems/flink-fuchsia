@@ -19,7 +19,7 @@
   import PluginsView from "./components/views/PluginsView.svelte";
 
   let current = $state<Identity | null>(null);
-  // Initial view comes from the URL hash so deep links open the right place.
+  // Initial view from the URL hash so deep links land in the right place.
   const initialRoute = parseHash();
   nav.tab = initialRoute.tab;
   // A built-in section ("overview"/"jobs"/…) or a plugin's id.
@@ -34,7 +34,7 @@
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
   let navCollapsed = $state(false);
 
-  // Cluster + job-detail data and its polling live in the store; App just reads its reactive fields.
+  // Cluster + job-detail data and polling live in the store; App just reads its reactive fields.
   const store = createClusterStore({
     identity: () => current,
     selectedId: () => selectedId,
@@ -127,7 +127,7 @@
       {current}
       overview={store.overview}
       onnav={(s) => {
-        // A LinkView entry opens its URL in a new tab instead of switching sections.
+        // A LinkView opens its URL in a new tab instead of switching sections.
         const view = s === "logs" ? (activeLogsProvider()?.view ?? null) : (plugins.find((x) => x.id === s)?.view ?? null);
         if (view && isLinkView(view)) {
           window.open(view.href, "_blank", "noopener");
@@ -293,8 +293,7 @@
     bottom: 24px;
     left: 50%;
     transform: translateX(-50%);
-    /* Inverse of the theme (dark toast in light mode, light toast in dark mode) so text stays
-       readable — var(--ink) flips with the theme, and the text uses the opposite surface. */
+    /* Inverse of the theme so the toast stands out: --ink/--panel both flip with the theme. */
     background: var(--ink);
     color: var(--panel);
     padding: 10px 18px;

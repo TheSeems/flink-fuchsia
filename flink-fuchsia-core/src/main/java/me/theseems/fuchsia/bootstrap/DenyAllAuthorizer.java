@@ -6,10 +6,7 @@ import me.theseems.fuchsia.spi.FlinkOperation;
 import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
 import me.theseems.fuchsia.spi.Principal;
 
-/**
- * Fail-closed last resort, used only if NO {@link FuchsiaAuthorizer} is on the classpath at all (e.g.
- * the bundled default-auth module was stripped and nothing replaced it). Denies every gated request.
- */
+/** Fail-closed last resort when no {@link FuchsiaAuthorizer} is on the classpath: denies everything. */
 final class DenyAllAuthorizer implements FuchsiaAuthorizer {
 
     @Override

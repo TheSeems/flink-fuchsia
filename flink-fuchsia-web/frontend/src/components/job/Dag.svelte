@@ -32,7 +32,7 @@
           }
       if (!changed) break;
     }
-    // Transient layout scratch (layer → node indices); not reactive state.
+    // Transient layout scratch, not reactive state.
     // eslint-disable-next-line svelte/prefer-svelte-reactivity
     const byLayer = new Map<number, number[]>();
     for (let i = 0; i < n; i++) {
@@ -55,7 +55,6 @@
     return { pos, width, height, maxVol };
   });
 
-  // Interactive transform + per-node drag offsets
   let cw = $state(0);
   let ch = $state(0);
   let zoom = $state(1);
@@ -79,8 +78,7 @@
     offsets = {};
   }
 
-  // Fit exactly once per distinct job. Metric polls reassign `vertices` (same job) every couple of
-  // seconds — guarding on jobId here is what stops those polls from resetting pan/zoom/drags.
+  // Fit once per job: guarding on jobId stops metric polls (which reassign `vertices`) from resetting pan/zoom/drags.
   let lastFitJobId = $state("");
   $effect(() => {
     if (jobId !== lastFitJobId && cw > 0 && ch > 0) {
@@ -97,7 +95,7 @@
     panX = cx - wx * z2;
     panY = cy - wy * z2;
   }
-  // Whole-app `zoom` (settings.scale) makes pointer coords visual; divide by it to get layout/SVG units.
+  // Divide pointer coords by settings.scale (whole-app zoom) to get layout/SVG units.
   function onwheel(e: WheelEvent) {
     e.preventDefault();
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
@@ -117,10 +115,10 @@
   }
   function onmove(e: PointerEvent) {
     if (!drag) return;
-    // Convert the visual (zoomed) cursor delta to layout/SVG units so panning + node drags track 1:1.
+    // Convert the zoomed cursor delta to layout units so drags track 1:1.
     const dx = (e.clientX - drag.sx) / settings.scale;
     const dy = (e.clientY - drag.sy) / settings.scale;
-    // A few pixels of slop separates a click (select) from a drag (move/pan).
+    // Slop separates a click (select) from a drag (move/pan).
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
     if (drag.kind === "pan") {
       panX = drag.ox + dx;
@@ -130,7 +128,7 @@
     }
   }
   function onup() {
-    // A node press that didn't turn into a drag is a click → select that operator in the list.
+    // A node press that never became a drag is a click → select.
     if (drag?.kind === "node" && !drag.moved && drag.i !== undefined) onselect?.(vertices[drag.i].id);
     drag = null;
   }
@@ -138,12 +136,10 @@
   function statusColor(status: string): string {
     return flinkStatusColor(status);
   }
-  // Two channels: the accent (bar + sparkline + dots) shows health — green while running — and the
-  // card background shows load — surface when idle, reddening as the operator gets busy, graying as it
-  // backpressures. Per-channel details below.
-  const GREEN = "#52c41a"; // running — accent / healthy flow
-  const RED = "#f5222d"; // busy — background reddens
-  const GRAY = "#6f6f6f"; // backpressured — background grays
+  // Two channels: accent (bar/sparkline/dots) = health; card background = load (reddens busy, grays backpressured).
+  const GREEN = "#52c41a";
+  const RED = "#f5222d";
+  const GRAY = "#6f6f6f";
 
   function hexToRgb(h: string): number[] {
     const n = parseInt(h.slice(1), 16);
@@ -162,30 +158,30 @@
   function loadAmount(v: Vertex): number {
     return v.status === "RUNNING" ? clamp01(Math.max(v.busy, v.backpressure)) : 0;
   }
-  /** Which problem dominates: red for busy, gray for backpressure (status color when not running). */
+  /** Which problem dominates: red busy vs gray backpressure. */
   function loadHue(v: Vertex): number[] {
     if (v.status !== "RUNNING") return hexToRgb(statusColor(v.status));
     const busy = clamp01(v.busy);
     const bp = clamp01(v.backpressure);
     return lerp(hexToRgb(RED), hexToRgb(GRAY), bp / (busy + bp || 1));
   }
-  /** Card background: neutral surface, tinted toward the load hue (kept ≤55% so text stays legible). */
+  /** Card background: surface tinted toward the load hue, capped ≤55% so text stays legible. */
   function nodeBg(v: Vertex): string {
     if (v.status !== "RUNNING") {
       return `color-mix(in srgb, ${statusColor(v.status)} 16%, var(--surface))`;
     }
     return `color-mix(in srgb, ${rgb(loadHue(v))} ${Math.round(loadAmount(v) * 55)}%, var(--surface))`;
   }
-  /** Accent bar + sparkline: green while RUNNING (alive), else the status color. */
+  /** Accent bar + sparkline: green while RUNNING, else status color. */
   function accentColor(v: Vertex): string {
     return v.status === "RUNNING" ? GREEN : statusColor(v.status);
   }
-  /** Dots feeding a vertex: green flow, reddening/graying toward the target vertex's load. */
+  /** Flow dots: green, shifting toward the target vertex's load hue. */
   function flowColor(v: Vertex): string {
     if (v.status !== "RUNNING") return statusColor(v.status);
     return rgb(lerp(hexToRgb(GREEN), loadHue(v), loadAmount(v)));
   }
-  /** Dot speed by THROUGHPUT ratio (0..1): idle ≈ 2.6s/cycle, peak flow ≈ 0.5s. More records → faster. */
+  /** Dot speed by throughput ratio: idle ≈ 2.6s/cycle, peak ≈ 0.5s. */
   function flowDur(ratio: number): number {
     return 2.6 - Math.min(1, Math.max(0, ratio)) * 2.1;
   }
@@ -218,8 +214,7 @@
 >
   <svg width="100%" height="100%">
     <defs>
-      <!-- Rounded-rect mask shared by every node, so the selection ring is clipped to the node's
-           interior — it can't bleed above the accent bar (which is painted on top of it). -->
+      <!-- Clips the selection ring to the node interior so it can't bleed above the accent bar. -->
       <clipPath id="dag-node-clip"><rect width={NODE_W} height={NODE_H} rx="10" /></clipPath>
     </defs>
     <g transform="translate({panX} {panY}) scale({zoom})">
@@ -253,7 +248,7 @@
         >
           <rect class="box" width={NODE_W} height={NODE_H} rx="10" style="fill: {nodeBg(v)}" />
           {#if v.id === selected}
-            <!-- Drawn before the accent bar so the bar caps its top; clipped to the rounded edge. -->
+            <!-- Drawn before the accent bar so the bar caps its top. -->
             <rect class="selring" width={NODE_W} height={NODE_H} rx="10" clip-path="url(#dag-node-clip)" />
           {/if}
           <rect class="accentbar" width={NODE_W} height="4" rx="2" style="fill: {accentColor(v)}" />
@@ -359,8 +354,7 @@
   .node:hover .box {
     stroke: var(--ink-3);
   }
-  /* An inner ring marks selection — recoloring the box border would tint a hair above the accent
-     bar, since its centered stroke straddles the edge. */
+  /* An inner ring, not a box-border recolor: a centered stroke would tint a hair above the accent bar. */
   .selring {
     fill: none;
     stroke: var(--accent);
@@ -388,7 +382,7 @@
     font-size: 12.5px;
     font-weight: 500;
     color: inherit;
-    /* Show the full vertex name, wrapping up to two lines (like Flink) instead of one ellipsised line. */
+    /* Wrap the vertex name to two lines (like Flink) rather than ellipsising. */
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;

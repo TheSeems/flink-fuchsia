@@ -10,9 +10,8 @@ import me.theseems.fuchsia.server.Request;
 import me.theseems.fuchsia.server.RequestContext;
 
 /**
- * GET /fuchsia/plugins — `{ authorizer, plugins: [{id,name,ui}], modules: [url] }`. `authorizer` is the
- * active backend {@code FuchsiaAuthorizer} name; `modules` is what the SPA imports at startup;
- * `plugins` is server-plugin metadata for the in-app Plugins page.
+ * GET /fuchsia/plugins — `{ authorizer, plugins: [{id,name,ui}], modules: [url] }`: the active
+ * authorizer name, server-plugin metadata, and the modules the SPA imports at startup.
  */
 public final class PluginsEndpoint implements Endpoint {
 

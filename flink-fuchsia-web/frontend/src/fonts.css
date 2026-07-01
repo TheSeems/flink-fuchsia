@@ -1,8 +1,5 @@
-/*
- * Only the latin subset, woff2 only. The @fontsource `<weight>.css` imports pull 7 subsets
- * (latin-ext, cyrillic, greek, vietnamese, …) each in woff2 AND woff — ~1MB of fonts for an
- * English UI. woff2 is supported by ~98% of browsers, so we ship just that.
- */
+/* Latin + woff2 only. @fontsource's `<weight>.css` pulls 7 subsets in woff2 AND woff (~1MB); we ship
+ * just what an English UI needs. */
 @font-face {
   font-family: "Space Grotesk";
   font-style: normal;

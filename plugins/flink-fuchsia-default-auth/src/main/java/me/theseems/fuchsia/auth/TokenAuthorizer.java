@@ -15,11 +15,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Zero-config default authorizer, à la Spring Security's generated password — used when no other
- * {@link FuchsiaAuthorizer} is in lib/. It mints a random admin token at startup and logs it, lets
- * anonymous callers read the cluster (no logs, no mutations), and grants admin to anyone presenting
- * the token (Bearer header or X-Fuchsia-Token). A safe starting point; swap in a real authorizer
- * (SSO/LDAP/OIDC) for production.
+ * Zero-config default authorizer, used when no other {@link FuchsiaAuthorizer} is in lib/. Mints and
+ * logs a random admin token at startup, grants anonymous read-only access, and admin to anyone
+ * presenting the token (Bearer header or X-Fuchsia-Token). Swap in a real authorizer for production.
  */
 public final class TokenAuthorizer implements FuchsiaAuthorizer, FallbackAuthorizer {
 
@@ -124,9 +122,7 @@ public final class TokenAuthorizer implements FuchsiaAuthorizer, FallbackAuthori
 
     private static void banner(String token) {
         String line = "=".repeat(72);
-        // WARN: this only fires when no real authorizer is installed, so the cluster is running on the
-        // insecure built-in default — worth surfacing prominently. The token is the credential the
-        // operator needs to unlock admin, à la Spring Security's generated password.
+        // Only fires on the insecure built-in default, so surface it prominently.
         LOG.warn(
                 "\n" + line + "\n"
                         + "No FuchsiaAuthorizer found in lib/ — using the built-in token authorizer.\n"

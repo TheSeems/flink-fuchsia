@@ -1,7 +1,6 @@
-// The runtime plugin bridge. Jar-shipped plugins are a separate bundle and can't import the host's
-// registry singletons, so the host publishes the registration API on `window.Fuchsia`. At startup we
-// fetch the plugin manifest and dynamically import each module URL, which self-registers — a true
-// drop-in, no SPA rebuild.
+// Runtime plugin bridge. Jar-shipped plugins are a separate bundle and can't import the host's registry
+// singletons, so the host publishes the registration API on `window.Fuchsia`; each imported module
+// self-registers.
 import { registerPlugin, registerLogsPlugin } from "./plugins.svelte";
 import { registerAuthPlugin } from "./auth-registry.svelte";
 
@@ -28,8 +27,8 @@ interface Manifest {
 }
 
 /**
- * Fetch the plugin manifest and import each module (each self-registers via window.Fuchsia). Failures
- * are isolated per module and never block the app; safe to call after mount (registries are reactive).
+ * Fetch the plugin manifest and import each module (each self-registers). Failures are isolated per
+ * module and never block the app; safe to call after mount (registries are reactive).
  */
 export async function loadServerPlugins(): Promise<void> {
   let manifest: Manifest;

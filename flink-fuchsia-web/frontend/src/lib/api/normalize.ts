@@ -1,4 +1,4 @@
-// Small normalizers for Flink's quirky REST shapes, shared across the adapter modules.
+// Normalizers for Flink's quirky REST shapes.
 import type { JobStatus } from "../types";
 
 /** Flink returns "NaN" (a string) for not-yet-available metrics; coerce + guard so it renders as 0. */
@@ -14,15 +14,14 @@ const STATE_ALIASES: Record<string, JobStatus> = {
   INITIALIZING: "CREATED",
 };
 
-/** Collapse Flink's transient states onto our stable status set. Unknown states pass through as-is
- *  (StatusPill/statusColor tolerate them), so the cast here is the single normalization point. */
+/** Collapse Flink's transient states onto our stable set; unknown states pass through (the cast is the
+ *  single normalization point — StatusPill/statusColor tolerate them). */
 export function mapState(s: string): JobStatus {
   return STATE_ALIASES[s] ?? (s as JobStatus);
 }
 
-// Flink is inconsistent about subtask-count key casing: /jobs/overview emits lowercase ({running: 66}),
-// /jobs/:id vertices emit UPPERCASE ({RUNNING: 2}). Normalize to UPPERCASE so TaskBadge matches the
-// status palette (status.ts keys) everywhere.
+// Flink casing trap: /jobs/overview subtask counts are lowercase ({running: 66}) but /jobs/:id vertices
+// are UPPERCASE ({RUNNING: 2}). Force UPPERCASE so TaskBadge matches the status.ts palette keys.
 export function upperTasks(tasks: Record<string, any> | undefined): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [k, v] of Object.entries(tasks ?? {})) out[k.toUpperCase()] = Number(v) || 0;

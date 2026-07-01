@@ -109,7 +109,7 @@
   .section-h.mt {
     margin-top: 26px;
   }
-  /* Plugin-specific cell rules layered over the shared <Table> chrome (slotted, so :global). */
+  /* Slotted cells, so :global to reach into the shared <Table>. */
   .page :global(td.key) {
     color: var(--ink);
     width: 30%;

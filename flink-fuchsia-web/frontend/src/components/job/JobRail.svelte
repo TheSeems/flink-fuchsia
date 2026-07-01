@@ -1,6 +1,4 @@
 <script lang="ts">
-  // The resizable / collapsible jobs rail: a draggable divider sets its width, and a collapse toggle
-  // swaps it for a thin reopen button. Self-contained so App only passes the list + selection.
   import { settings } from "../../lib/settings.svelte";
   import type { JobSummary } from "../../lib/types";
   import JobList from "./JobList.svelte";
@@ -17,7 +15,7 @@
   }
   function move(e: PointerEvent) {
     if (!drag) return;
-    // `/ settings.scale` converts the zoomed cursor delta back to layout px so the divider tracks the cursor.
+    // Divide by settings.scale so the divider tracks the cursor under whole-app zoom.
     width = Math.min(560, Math.max(220, drag.startW + (e.clientX - drag.startX) / settings.scale));
   }
   function up() {

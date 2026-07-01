@@ -3,7 +3,7 @@
   import { statusColor } from "../../lib/status";
   let { status, subtle = false }: { status: JobStatus; subtle?: boolean } = $props();
 
-  // Flink's status color; soft translucent fill derived from it so it works in light + dark.
+  // Translucent fill derived from the status color so it works in light + dark.
   const c = $derived(statusColor(status));
   const bg = $derived(`color-mix(in srgb, ${c} 14%, transparent)`);
 

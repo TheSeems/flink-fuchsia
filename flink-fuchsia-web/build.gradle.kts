@@ -1,7 +1,5 @@
-// The Svelte SPA, built by Vite and packaged as a resources jar (assets under `web/`). Kept as its own
-// module so the Node/Vite toolchain stays out of the Java modules — `flink-fuchsia-core` just depends on
-// this and bundles it into the deployable fat jar, so the gate serves the SPA from the classpath. There
-// are no Java sources here; the `java` plugin is only used to produce a standard resources jar.
+// The Svelte SPA, built by Vite into a resources jar (assets under `web/`). Its own module keeps the
+// Node/Vite toolchain out of the Java modules. The `java` plugin only produces the resources jar.
 plugins {
     java
 }
@@ -9,8 +7,8 @@ plugins {
 group = "me.theseems"
 version = "1.0-SNAPSHOT"
 
-// No Java to compile, but tag the jar's variant as JVM 11-compatible so flink-fuchsia-core (which
-// targets release 11) can put this resources jar on its runtime classpath.
+// Tag the jar's variant as JVM 11-compatible so flink-fuchsia-core (release 11) accepts it on its
+// runtime classpath.
 java {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11
@@ -35,7 +33,7 @@ val buildFrontend by tasks.registering(Exec::class) {
     inputs.dir(frontendDir.dir("src"))
     inputs.file(frontendDir.file("vite.config.ts"))
     inputs.file(frontendDir.file("package.json"))
-    // Vite emits straight into this module's resources so the assets land in the jar under web/.
+    // Vite emits into this module's resources so the assets land in the jar under web/.
     outputs.dir(layout.projectDirectory.dir("src/main/resources/web"))
     commandLine(npm, "run", "build")
 }

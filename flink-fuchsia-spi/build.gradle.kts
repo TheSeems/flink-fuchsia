@@ -1,5 +1,4 @@
-// The Fuchsia plugin API: dependency-free contract (FuchsiaAuthorizer, Principal, …) that authorizer
-// plugins compile against. No Flink, no Netty — just the SPI.
+// The dependency-free Fuchsia plugin API that authorizer plugins compile against.
 plugins {
     java
 }
@@ -11,7 +10,7 @@ repositories {
 }
 
 dependencies {
-    // Lombok @Value generates the immutable data classes (Java 11-compatible). Compile-time only.
+    // Lombok @Value generates the immutable DTOs; compile-time only.
     compileOnly("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
 }

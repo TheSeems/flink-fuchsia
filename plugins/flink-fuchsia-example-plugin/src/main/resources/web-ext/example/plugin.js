@@ -1,6 +1,5 @@
-// Runtime UI plugin entry — a tiny ES module that just REGISTERS the plugin. The actual UI is a real,
-// standalone HTML file (index.html, shipped next to this) embedded by the host in a sandboxed iframe —
-// no inline HTML, no build step. `import.meta.url` resolves the page under this plugin's namespace.
+// Runtime UI plugin entry — just registers the plugin. The UI is a standalone index.html shipped next to
+// this, embedded by the host in a sandboxed iframe. `import.meta.url` resolves it under this namespace.
 if (window.Fuchsia) {
   window.Fuchsia.registerPlugin({
     id: "example",

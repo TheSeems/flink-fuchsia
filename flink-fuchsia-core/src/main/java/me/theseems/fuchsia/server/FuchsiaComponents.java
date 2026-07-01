@@ -15,10 +15,7 @@ import org.apache.flink.configuration.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * The composition root — the one place the gate's object graph is wired. Built once per JobManager;
- * these singletons are shared across all connections.
- */
+/** Composition root: wires the object graph once per JobManager; singletons shared across connections. */
 public final class FuchsiaComponents {
 
     private static final Logger LOG = LoggerFactory.getLogger(FuchsiaComponents.class);
@@ -47,11 +44,9 @@ public final class FuchsiaComponents {
 
     public static FuchsiaComponents create(Configuration configuration, FuchsiaAuthorizer authorizer) {
         ClusterInfoDto clusterInfo = resolveClusterInfo(configuration);
-        // Live leadership from Flink's HA backend, overlaid onto the static clusterInfo by ClusterEndpoint.
         LeaderInfo leaderInfo = new LeaderInfo(configuration, clusterInfo.restEndpoint());
 
-        // The Fuchsia HTTP surface. Built-ins are registered here; external modules contribute via
-        // FuchsiaServerPlugin (discovered from lib/). First match wins, so static assets stay last.
+        // Built-ins plus FuchsiaServerPlugin contributions. First match wins, so static assets stay last.
         List<Endpoint> endpoints = new ArrayList<>();
         endpoints.add(new MeEndpoint());
         endpoints.add(new ClusterEndpoint(clusterInfo, leaderInfo));
@@ -63,14 +58,12 @@ public final class FuchsiaComponents {
             String base = FuchsiaServerPlugin.EXT_PREFIX + plugin.id() + "/";
             pluginInfos.add(new PluginInfo(plugin.id(), plugin.name(), !plugin.frontendModules().isEmpty()));
 
-            // Static assets: the host serves them under /fuchsia/ext/<id>/, no plugin handler needed.
             String assetRoot = plugin.assetRoot();
             if (assetRoot != null && !assetRoot.isBlank()) {
                 endpoints.add(new PluginAssetEndpoint(plugin.id(), assetRoot, plugin.getClass().getClassLoader()));
             }
-            // Any dynamic endpoints the plugin adds beyond static assets.
             endpoints.addAll(plugin.endpoints(pluginContext));
-            // Frontend module URLs, resolved under the plugin's namespace unless already absolute.
+            // Module URLs resolved under the plugin's namespace unless already absolute.
             for (String module : plugin.frontendModules()) {
                 frontendModules.add(module.startsWith("/") ? module : base + module);
             }
@@ -78,8 +71,6 @@ public final class FuchsiaComponents {
                     assetRoot != null ? " assets=" + assetRoot : "", plugin.frontendModules().size());
         }
 
-        // The manifest the SPA fetches at startup to discover + import runtime plugin UI, plus
-        // metadata for the in-app Plugins page.
         endpoints.add(new PluginsEndpoint(authorizer.name(), pluginInfos, frontendModules));
         endpoints.add(new StaticAssetsEndpoint());
 

@@ -1,7 +1,5 @@
-// Adapter over Flink's own REST API (gated by Fuchsia's authorization handler at the same origin) plus
-// the tiny /fuchsia identity surface. All Flink-shape coupling lives in ./api/*; components consume our
-// stable types via this one `api` facade. The acting persona is sent as X-Fuchsia-User so the server
-// enforces RBAC. Split by concern: http (plumbing), normalize, cluster, jobs, logs, actions.
+// Facade over Flink's REST API (gated by Fuchsia at the same origin) + the /fuchsia identity surface.
+// Flink-shape coupling lives in ./api/*; components consume stable types through this one `api` object.
 import { me, cluster, plugins, overview, jmConfig, taskManagers } from "./api/cluster";
 import {
   jobs,

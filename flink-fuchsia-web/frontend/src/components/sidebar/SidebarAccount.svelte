@@ -1,6 +1,4 @@
 <script lang="ts">
-  // Sidebar footer: cluster identity, the account popover (hosts the active auth plugin's control),
-  // and the settings gear (auto-refresh / interval / theme / UI scale).
   import type { ClusterOverview, Identity } from "../../lib/types";
   import { settings, REFRESH_OPTIONS, nudgeScale, SCALE_STEP, SCALE_MIN, SCALE_MAX } from "../../lib/settings.svelte";
   import { activeAuthPlugin } from "../../lib/auth-registry.svelte";

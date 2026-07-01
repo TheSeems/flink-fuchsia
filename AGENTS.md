@@ -88,8 +88,8 @@ cd flink-fuchsia-web/frontend && npm run check
 - **Frontend:** Svelte 5 (runes: `$state`/`$derived`/`$props`/`$effect`), TypeScript, Vite. Design
   tokens (colors, spacing, fonts) live in `src/app.css` as CSS custom properties — prefer them over
   hard-coded values. Fonts are latin-woff2 only to keep the bundle lean.
-- Match the surrounding code's comment density and idiom; these files are heavily commented with the
-  *why*, not the *what*.
+- Comment sparingly. Only add a comment when the *why* is non-obvious (a constraint, invariant,
+  workaround, or external quirk); never restate *what* the code does. Keep them to a tight line.
 
 ## Writing a plugin
 

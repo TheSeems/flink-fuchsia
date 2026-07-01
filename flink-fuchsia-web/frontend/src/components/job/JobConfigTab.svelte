@@ -1,5 +1,4 @@
 <script lang="ts">
-  // Configuration tab: the job's execution config + user-provided settings.
   import type { Identity, JobDetail } from "../../lib/types";
   import { api } from "../../lib/api";
   import { polled } from "../../lib/resource.svelte";
@@ -26,7 +25,7 @@
 </div>
 
 <style>
-  /* Slotted cells live inside <Table>; scope under .pane so these beat the kit's :global(td). */
+  /* Scope under .pane so these beat the kit's :global(td) on slotted cells. */
   .pane :global(td.key) {
     color: var(--ink);
   }

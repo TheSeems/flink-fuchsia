@@ -8,10 +8,8 @@ import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
 import me.theseems.fuchsia.spi.Principal;
 
 /**
- * Grants unrestricted access to everything: every request allowed, as a single admin identity — no
- * token, no login. For trusted/single-tenant deployments or local dev where you
- * want the full Flink UI with zero auth friction. Drop the jar in lib/; being a non-fallback authorizer
- * it takes precedence over the bundled token default. NOT for multi-tenant / production use.
+ * Allows every request as a single admin identity — no token, no login. For trusted/single-tenant or
+ * dev use. Being non-fallback, it takes precedence over the bundled token default. NOT for production.
  */
 public final class UnrestrictedAuthorizer implements FuchsiaAuthorizer {
 

@@ -6,10 +6,10 @@
   import NavIcon from "./NavIcon.svelte";
   import SidebarAccount from "./SidebarAccount.svelte";
 
-  // Mirrors Flink's dashboard sections so existing operators navigate by muscle memory.
+  // Mirrors Flink's dashboard sections so operators navigate by muscle memory.
   export type Section = "overview" | "jobs" | "taskmanagers" | "jobmanager" | "logs";
 
-  // `external` marks a launcher (LinkView): opens a URL in a new tab, shown with an ↗ indicator.
+  // `external` marks a launcher (LinkView): opens a URL in a new tab, shown with ↗.
   export type PluginNav = { id: string; label: string; icon?: string; external?: boolean };
 
   let {
@@ -33,7 +33,7 @@
   } = $props();
 
   type NavItem = { id: string; label: string; icon: string; badge?: () => number; external?: boolean };
-  // A logs provider overrides the Logs entry's label/icon; a LinkView provider makes it a launcher (↗).
+  // A logs provider overrides the Logs entry's label/icon; a LinkView one makes it a launcher (↗).
   const logsProvider = $derived(activeLogsProvider());
   const builtins = $derived<NavItem[]>([
     { id: "overview", label: "Overview", icon: "grid" },
@@ -61,7 +61,7 @@
       {#if !collapsed}<span class="word">Flink <b>Fuchsia</b></span>{/if}
     </div>
     <button class="toggle" onclick={ontoggle} title={collapsed ? "Expand" : "Collapse"} aria-label="Toggle sidebar">
-      <!-- ant-design menu-unfold / menu-fold — Flink's own toggle icons. -->
+      <!-- ant-design menu-unfold / menu-fold — Flink's toggle icons. -->
       {#if collapsed}
         <svg viewBox="0 0 1024 1024" width="17" height="17"
           ><path
@@ -98,8 +98,7 @@
 </nav>
 
 <style>
-  /* Flink's signature dark-navy sider (#001529), kept dark in both themes so it reads as "Flink".
-     Fuchsia's accent carries the active state. */
+  /* Flink's dark-navy sider (#001529), kept dark in both themes so it reads as "Flink". */
   .side {
     width: 196px;
     flex-shrink: 0;
@@ -174,7 +173,7 @@
     fill: currentColor;
   }
 
-  /* Nav list takes the middle, scrolling if it ever overflows, so the footer stays pinned. */
+  /* Nav scrolls on overflow so the footer stays pinned. */
   .nav {
     flex: 1;
     min-height: 0;

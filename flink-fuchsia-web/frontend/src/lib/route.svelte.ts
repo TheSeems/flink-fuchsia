@@ -1,5 +1,5 @@
-// Shareable deep links encoded in the hash as #/<section>[/<job>[/<tab>]]. App owns section + job; the
-// job-detail tab lives here so App's URL writer and JobDetail share it without prop threading.
+// Deep links encoded in the hash as #/<section>[/<job>[/<tab>]]. App owns section + job; the detail tab
+// lives here so App's URL writer and JobDetail share it without prop threading.
 export const nav = $state<{ tab: string | null }>({ tab: null });
 
 /** Parse the location hash into its parts. Missing pieces are null; section defaults to "jobs". */
@@ -26,9 +26,8 @@ interface HashSyncIO {
 }
 
 /**
- * Two-way bind the hash to app navigation. Call once during init (it registers the backing $effects).
- * Writing uses replaceState — it avoids history spam and fires no hashchange, so there's no feedback
- * loop with the back/forward listener.
+ * Two-way bind the hash to app navigation. Call once during init. Writing uses replaceState — avoids
+ * history spam and fires no hashchange, so there's no feedback loop with the back/forward listener.
  */
 export function bindHashSync(io: HashSyncIO): void {
   $effect(() => {

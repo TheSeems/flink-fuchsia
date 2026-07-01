@@ -3,7 +3,6 @@
 </script>
 
 <script lang="ts">
-  // Normalised against the window max, so the line height tracks the actual throughput level.
   let {
     values = [],
     color = "var(--ink-3)",

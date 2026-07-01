@@ -1,7 +1,6 @@
-// Auth plugin registry. An auth plugin bundles a credential/identity provider with an optional
-// account-menu control (token prompt, login form, sign-out button, …). The built-in token module registers
-// as the default; a deployment's custom auth plugin (login+password, email, SSO) registers without
-// `isDefault` and takes precedence — so the token provider is used ONLY when nothing else provides auth.
+// Auth plugin registry. A plugin pairs a credential/identity provider with an optional account-menu
+// control. The built-in token module registers as default; any non-default plugin (SSO, login+password)
+// wins — so the token provider is used ONLY when nothing else provides auth.
 import type { AuthProvider } from "./auth-provider";
 import { defaultAuthProvider } from "./auth-provider";
 import type { PluginView } from "./plugin-view";

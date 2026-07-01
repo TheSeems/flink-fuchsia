@@ -1,8 +1,8 @@
-// Cluster-scoped reads: the /fuchsia identity surface, cluster overview, JM config, and task managers.
+// Cluster-scoped reads: /fuchsia identity surface, cluster overview, JM config, task managers.
 import { get } from "./http";
 import type { ClusterInfo, ClusterOverview, ConfigEntry, Identity, PluginInfo, TaskManager } from "../types";
 
-// The cluster name shown in the UI comes from jobmanager.rpc.address; fetch it once, lazily.
+// UI cluster name = jobmanager.rpc.address; fetched once, lazily.
 let clusterName = "Apache Flink";
 let clusterNameLoaded = false;
 async function ensureClusterName(user?: string) {

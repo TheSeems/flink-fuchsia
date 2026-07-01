@@ -1,6 +1,5 @@
-// Reactive ring buffers of REAL samples, keyed by metric (e.g. "global", `job:<id>`,
-// `vtx:<jobId>:<vertexId>`). The UI pushes the live value on each poll; sparklines render the
-// accumulated history — so the traces reflect actual data flow, not a synthetic wave.
+// Reactive ring buffers of real samples, keyed by metric (e.g. "global", `vtx:<jobId>:<vertexId>`). The
+// UI pushes the live value each poll; sparklines render the accumulated history.
 const MAX = 40;
 const buffers = $state<Record<string, number[]>>({});
 
