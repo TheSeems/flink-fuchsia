@@ -12,15 +12,8 @@
     "strict": true,
     "baseUrl": ".",
     "paths": {
-      "$lib/*": ["src/lib/*"],
-      "@default-auth": ["../../plugins/flink-fuchsia-plugin-default-auth/ui/index.ts"]
+      "$lib/*": ["src/lib/*"]
     }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.svelte",
-    "vite.config.ts",
-    "../../plugins/flink-fuchsia-plugin-default-auth/ui/**/*.ts",
-    "../../plugins/flink-fuchsia-plugin-default-auth/ui/**/*.svelte"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "vite.config.ts"]
 }

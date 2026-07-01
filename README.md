@@ -44,7 +44,7 @@ cluster.
 ```bash
 # Build the deployable UI jar (the Svelte SPA is built and packed automatically).
 ./gradlew jar
-# → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar
+# → flink-fuchsia-core/build/libs/flink-fuchsia-core-0.1.1-SNAPSHOT.jar
 
 # Deploy: copy the jar into your Flink distribution and restart.
 cp flink-fuchsia-core/build/libs/flink-fuchsia-core-*.jar "$FLINK_HOME/lib/"
@@ -75,8 +75,7 @@ flowchart TD
 |--------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
 | `flink-fuchsia-api`                              | Dependency-free plugin API (`FuchsiaAuthorizer` & friends).                                                    |
 | `flink-fuchsia-web`                              | The Svelte SPA, built by Vite into a resources jar that core bundles.                                          |
-| `flink-fuchsia-core`                             | The gate, endpoints, and the built-in **Submit Job** UI — the deployable jar (bundles the SPA + default-auth). |
-| `plugins/flink-fuchsia-plugin-default-auth`      | Token authorizer + its UI (bundled into the core jar).                                                         |
+| `flink-fuchsia-core`                             | The gate, endpoints, and built-in plugins (token auth + **Submit Job** UI) — the deployable jar (bundles the SPA). |
 | `plugins/flink-fuchsia-plugin-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth).                                                   |
 | `plugins/flink-fuchsia-plugin-example`           | Reference runtime-loaded UI plugin.                                                                            |
 

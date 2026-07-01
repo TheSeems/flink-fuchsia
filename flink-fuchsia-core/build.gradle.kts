@@ -4,7 +4,7 @@ plugins {
 
 group = "me.theseems"
 // Release CI passes -PreleaseVersion=<tag> so the jar is named after the tag; local builds stay SNAPSHOT.
-version = providers.gradleProperty("releaseVersion").getOrElse("1.0-SNAPSHOT")
+version = providers.gradleProperty("releaseVersion").getOrElse("0.1.1-SNAPSHOT")
 
 repositories {
     mavenCentral()
@@ -18,7 +18,6 @@ dependencies {
     implementation(project(":flink-fuchsia-api"))
 
     runtimeOnly(project(":flink-fuchsia-web"))
-    runtimeOnly(project(":plugins:flink-fuchsia-plugin-default-auth"))
 
     // Flink is provided by the cluster, so compileOnly — never ship it. flink-runtime transitively
     // brings the shaded Netty + Jackson and the InboundChannelHandlerFactory SPI we use.

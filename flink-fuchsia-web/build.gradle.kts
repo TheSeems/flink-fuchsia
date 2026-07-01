@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "me.theseems"
-version = "1.0-SNAPSHOT"
+version = "0.1.1-SNAPSHOT"
 
 // Tag the jar's variant as JVM 11-compatible so flink-fuchsia-core (release 11) accepts it on its
 // runtime classpath.

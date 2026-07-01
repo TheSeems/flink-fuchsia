@@ -24,25 +24,25 @@ flink-fuchsia-api/        Dependency-free plugin API (no Flink/Netty types). Aut
                     against ONLY this. Package: me.theseems.fuchsia.api
 flink-fuchsia-web/        The Svelte 5 SPA (Vite). Built into a resources jar (assets under web/); keeps
   frontend/         the Node/Vite toolchain out of the Java modules. core bundles this jar.
-flink-fuchsia-core/       The gate + endpoints + the built-in "Submit Job" plugin (server/builtin) — the
-                    deployable UI jar (bundles the SPA + default-auth). Package: me.theseems.fuchsia.{bootstrap,server}
+flink-fuchsia-core/       The gate + endpoints + built-in plugins — the token auth (server/builtin) and the
+                    "Submit Job" UI — the deployable UI jar (bundles the SPA). Package: me.theseems.fuchsia.{bootstrap,server}
+                    The default-auth UI lives at flink-fuchsia-web/frontend/src/builtin/default-auth.
 plugins/
-  flink-fuchsia-plugin-default-auth/       Token authorizer + its UI. BUNDLED into the core jar (default auth).
   flink-fuchsia-plugin-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
   flink-fuchsia-plugin-example/            Standalone reference: a runtime-loaded UI plugin, no SPA rebuild.
 ```
 
-Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `1.0-SNAPSHOT`.
+Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `0.1.1-SNAPSHOT`.
 
 ## Commands
 
 All from the repo root unless noted.
 
 ```bash
-# Build every module jar (the core fat-jar bundles :flink-fuchsia-api + :flink-fuchsia-web + :flink-fuchsia-plugin-default-auth).
+# Build every module jar (the core fat-jar bundles :flink-fuchsia-api + :flink-fuchsia-web).
 # The Svelte SPA is built automatically (:flink-fuchsia-web's buildFrontend → processResources) and packed into the jar.
 ./gradlew jar
-#   → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar  (the deployable UI jar)
+#   → flink-fuchsia-core/build/libs/flink-fuchsia-core-0.1.1-SNAPSHOT.jar  (the deployable UI jar)
 #   → plugins/*/build/libs/*.jar                              (standalone drop-in plugins)
 
 # Frontend-only dev loop (hot reload). Vite serves on :5173 and proxies API calls to a running
@@ -95,8 +95,8 @@ cd flink-fuchsia-web/frontend && npm run check
 ## Writing a plugin
 
 Fuchsia has **three independent extension seams**. Pick the one(s) you need; a single jar can use
-several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the one exception is
-the bundled default-auth, which is compiled into the core jar). Use the existing modules as templates:
+several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the exceptions are the
+built-in token auth + Submit Job, which live in the core module). Use the existing modules as templates:
 `plugins/flink-fuchsia-plugin-example` (UI), `plugins/flink-fuchsia-plugin-auth-unrestricted` (auth).
 
 ### Seam 1 — Authorization (`FuchsiaAuthorizer`)
@@ -149,9 +149,9 @@ info, and Flink `Configuration`.
 
 ### Seam 3 — Built-in frontend plugin / auth UI
 
-Plugins that should be part of the core bundle (like the default token-auth UI) live as TS/Svelte under
-their module's `ui/` dir and are imported at SPA build time (see the `@default-auth` alias in
-`flink-fuchsia-web/frontend/vite.config.ts`). Auth UIs register through `registerAuthPlugin` (see
+Pieces that ship in the core bundle (like the default token-auth UI) live as TS/Svelte under
+`flink-fuchsia-web/frontend/src/builtin/<name>/` and are imported at SPA build time (see
+`src/builtin/default-auth` imported in `main.ts`). Auth UIs register through `registerAuthPlugin` (see
 `src/lib/auth-registry.svelte.ts`) and contribute the account-menu control (token prompt / sign-out).
 Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA rebuild).
 
