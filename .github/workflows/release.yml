@@ -1,0 +1,48 @@
+name: Release
+
+# On a version tag (e.g. v1.2.0), build the jars and open a DRAFT GitHub Release with them attached.
+# Draft, so a human reviews the notes and assets before publishing.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write # create the release and upload assets
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # The core fat jar bundles the SPA, so the Gradle build runs the Vite build (:flink-fuchsia-web).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: flink-fuchsia-web/frontend/package-lock.json
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # Name the jars after the tag (v1.2.0 -> 1.2.0) instead of the SNAPSHOT default.
+      - name: Build jars
+        run: |
+          chmod +x ./gradlew
+          ./gradlew jar --no-daemon -PreleaseVersion="${GITHUB_REF_NAME#v}"
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            flink-fuchsia-core/build/libs/*.jar \
+            plugins/*/build/libs/*.jar

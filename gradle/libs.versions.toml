@@ -1,0 +1,11 @@
+# Gradle version catalog. Referenced in build scripts as `libs.<name>` (e.g. libs.flink.runtime).
+[versions]
+flink = "1.20.5"
+lombok = "1.18.34"
+slf4j = "1.7.36"
+
+[libraries]
+flink-runtime = { module = "org.apache.flink:flink-runtime", version.ref = "flink" }
+flink-core = { module = "org.apache.flink:flink-core", version.ref = "flink" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }

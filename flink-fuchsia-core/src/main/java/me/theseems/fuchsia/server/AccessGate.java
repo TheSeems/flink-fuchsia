@@ -2,10 +2,10 @@ package me.theseems.fuchsia.server;
 
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.spi.Decision;
-import me.theseems.fuchsia.spi.FlinkOperation;
-import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Decision;
+import me.theseems.fuchsia.api.FlinkOperation;
+import me.theseems.fuchsia.api.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.Principal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

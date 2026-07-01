@@ -1,10 +1,10 @@
 package me.theseems.fuchsia.bootstrap;
 
 import java.util.Map;
-import me.theseems.fuchsia.spi.Decision;
-import me.theseems.fuchsia.spi.FlinkOperation;
-import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Decision;
+import me.theseems.fuchsia.api.FlinkOperation;
+import me.theseems.fuchsia.api.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.Principal;
 
 /** Fail-closed last resort when no {@link FuchsiaAuthorizer} is on the classpath: denies everything. */
 final class DenyAllAuthorizer implements FuchsiaAuthorizer {

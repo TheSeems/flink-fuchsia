@@ -12,7 +12,7 @@ on:
       - "gradlew.bat"
       - "gradle.properties"
       - "flink-fuchsia-core/**"
-      - "flink-fuchsia-spi/**"
+      - "flink-fuchsia-api/**"
       - "plugins/**"
       - ".github/workflows/ci.yml"
   pull_request:
@@ -23,7 +23,7 @@ on:
       - "gradlew.bat"
       - "gradle.properties"
       - "flink-fuchsia-core/**"
-      - "flink-fuchsia-spi/**"
+      - "flink-fuchsia-api/**"
       - "plugins/**"
       - ".github/workflows/ci.yml"
 

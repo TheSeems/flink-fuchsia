@@ -2,8 +2,8 @@ package me.theseems.fuchsia.server;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import me.theseems.fuchsia.spi.FlinkOperation;
-import me.theseems.fuchsia.spi.OpType;
+import me.theseems.fuchsia.api.FlinkOperation;
+import me.theseems.fuchsia.api.OpType;
 
 /** Maps a Flink REST request (method + path) onto a normalized {@link FlinkOperation}. */
 public final class OperationResolver {

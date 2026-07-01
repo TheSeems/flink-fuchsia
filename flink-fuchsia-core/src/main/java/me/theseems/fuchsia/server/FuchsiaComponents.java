@@ -10,7 +10,7 @@ import me.theseems.fuchsia.server.endpoints.MeEndpoint;
 import me.theseems.fuchsia.server.endpoints.PluginAssetEndpoint;
 import me.theseems.fuchsia.server.endpoints.PluginsEndpoint;
 import me.theseems.fuchsia.server.endpoints.StaticAssetsEndpoint;
-import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.FuchsiaAuthorizer;
 import org.apache.flink.configuration.Configuration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

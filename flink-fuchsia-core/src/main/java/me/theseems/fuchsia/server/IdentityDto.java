@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Principal;
 
 @Value
 @Accessors(fluent = true)
