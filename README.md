@@ -44,7 +44,7 @@ cluster.
 ```bash
 # Build the deployable UI jar (the Svelte SPA is built and packed automatically).
 ./gradlew jar
-# → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar
+# → flink-fuchsia-core/build/libs/flink-fuchsia-core-0.1.1-SNAPSHOT.jar
 
 # Deploy: copy the jar into your Flink distribution and restart.
 cp flink-fuchsia-core/build/libs/flink-fuchsia-core-*.jar "$FLINK_HOME/lib/"
