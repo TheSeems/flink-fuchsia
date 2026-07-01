@@ -2,11 +2,11 @@
   import { activeProvider } from "./lib/auth-registry.svelte";
   import { credentialsVersion } from "./lib/auth-state.svelte";
   import { uiPlugins, activeLogsProvider } from "./lib/plugins.svelte";
-  import { isLinkView } from "./lib/plugin-view";
+  import { isLinkView } from "$lib/plugin-view";
   import { settings, applyAppearance } from "./lib/settings.svelte";
   import { nav, parseHash, bindHashSync } from "./lib/route.svelte";
   import { createClusterStore } from "./lib/cluster-store.svelte";
-  import type { Identity } from "./lib/types";
+  import type { Identity } from "$lib/types";
   import Sidebar from "./components/sidebar/Sidebar.svelte";
   import RenderView from "./components/common/RenderView.svelte";
   import Spinner from "./components/common/Spinner.svelte";

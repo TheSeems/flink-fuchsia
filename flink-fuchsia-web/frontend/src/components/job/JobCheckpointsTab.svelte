@@ -1,9 +1,9 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import type { CheckpointConfig, CheckpointDetail, Identity, JobDetail } from "../../lib/types";
-  import { api } from "../../lib/api";
+  import type { CheckpointConfig, CheckpointDetail, Identity, JobDetail } from "$lib/types";
+  import { api } from "$lib/api";
   import { polled } from "../../lib/resource.svelte";
-  import { bytes, duration, ago } from "../../lib/format";
+  import { bytes, duration, ago } from "$lib/format";
   import Readout from "../common/Readout.svelte";
   import Sparkline from "../common/Sparkline.svelte";
   import Table from "../../lib/ui/Table.svelte";

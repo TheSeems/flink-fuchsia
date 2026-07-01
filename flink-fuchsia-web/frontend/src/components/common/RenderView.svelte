@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component } from "svelte";
-  import type { Identity } from "../../lib/types";
-  import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "../../lib/plugin-view";
+  import type { Identity } from "$lib/types";
+  import { isHtmlView, isIframeView, isMountView, type PluginView, type ViewProps } from "$lib/plugin-view";
   import { settings } from "../../lib/settings.svelte";
 
   let { view, identity }: { view: PluginView; identity: Identity } = $props();

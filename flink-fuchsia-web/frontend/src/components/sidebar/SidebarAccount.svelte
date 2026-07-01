@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ClusterOverview, Identity } from "../../lib/types";
+  import type { ClusterOverview, Identity } from "$lib/types";
   import { settings, REFRESH_OPTIONS, nudgeScale, SCALE_STEP, SCALE_MIN, SCALE_MAX } from "../../lib/settings.svelte";
   import { activeAuthPlugin } from "../../lib/auth-registry.svelte";
   import RenderView from "../common/RenderView.svelte";

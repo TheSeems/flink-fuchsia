@@ -2,13 +2,15 @@
 // singletons, so the host publishes the registration API on `window.Fuchsia`; each imported module
 // self-registers.
 import { registerPlugin, registerLogsPlugin } from "./plugins.svelte";
-import { registerAuthPlugin } from "./auth-registry.svelte";
+import { registerAuthPlugin, activeProvider } from "./auth-registry.svelte";
 
 export interface FuchsiaRuntime {
   registerPlugin: typeof registerPlugin;
   registerAuthPlugin: typeof registerAuthPlugin;
   /** Replace the built-in Logs section with a plugin's view or launcher. */
   registerLogsPlugin: typeof registerLogsPlugin;
+  /** Credentials for the current caller — attach to gated Fuchsia/Flink API calls from a plugin. */
+  authHeaders: () => Record<string, string>;
 }
 
 declare global {
@@ -19,7 +21,12 @@ declare global {
 
 /** Publish the registration API for runtime-loaded plugins. Call before loading any plugin module. */
 export function exposeRuntime(): void {
-  window.Fuchsia = { registerPlugin, registerAuthPlugin, registerLogsPlugin };
+  window.Fuchsia = {
+    registerPlugin,
+    registerAuthPlugin,
+    registerLogsPlugin,
+    authHeaders: () => activeProvider().authHeaders(),
+  };
 }
 
 interface Manifest {

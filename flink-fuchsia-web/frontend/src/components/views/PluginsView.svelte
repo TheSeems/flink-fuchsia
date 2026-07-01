@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Identity, PluginInfo } from "../../lib/types";
-  import { api } from "../../lib/api";
+  import type { Identity, PluginInfo } from "$lib/types";
+  import { api } from "$lib/api";
   import { uiPlugins } from "../../lib/plugins.svelte";
   import { activeAuthPlugin } from "../../lib/auth-registry.svelte";
   import Readout from "../common/Readout.svelte";

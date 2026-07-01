@@ -1,6 +1,6 @@
 <script lang="ts">
   import { settings } from "../../lib/settings.svelte";
-  import type { JobSummary } from "../../lib/types";
+  import type { JobSummary } from "$lib/types";
   import JobList from "./JobList.svelte";
 
   let { jobs, selectedId, onselect }: { jobs: JobSummary[]; selectedId: string | null; onselect: (id: string) => void } = $props();

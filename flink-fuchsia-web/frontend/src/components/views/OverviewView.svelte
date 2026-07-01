@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { ClusterOverview, JobSummary } from "../../lib/types";
-  import { duration } from "../../lib/format";
+  import type { ClusterOverview, JobSummary } from "$lib/types";
+  import { duration } from "$lib/format";
   import Readout from "../common/Readout.svelte";
   import StatusPill from "../common/StatusPill.svelte";
   import TaskBadge from "../common/TaskBadge.svelte";
