@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.auth;
+package me.theseems.fuchsia.server.builtin;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

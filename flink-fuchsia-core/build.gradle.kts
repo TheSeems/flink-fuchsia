@@ -18,7 +18,6 @@ dependencies {
     implementation(project(":flink-fuchsia-api"))
 
     runtimeOnly(project(":flink-fuchsia-web"))
-    runtimeOnly(project(":plugins:flink-fuchsia-plugin-default-auth"))
 
     // Flink is provided by the cluster, so compileOnly — never ship it. flink-runtime transitively
     // brings the shaded Netty + Jackson and the InboundChannelHandlerFactory SPI we use.

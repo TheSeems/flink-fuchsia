@@ -6,11 +6,10 @@ rootProject.name = "fuchsia"
 // The flink- prefix makes the jars recognizable in a cluster's lib/.
 //   flink-fuchsia-api  — dependency-free plugin API.
 //   flink-fuchsia-web  — the Svelte SPA as a resources jar.
-//   flink-fuchsia-core — the gate; bundles the SPA + default-auth into the deployable UI jar.
-//   plugins/*          — drop-in plugin jars (default-auth bundled into core; the rest standalone).
+//   flink-fuchsia-core — the gate + built-in plugins (token auth, Submit Job); the deployable UI jar.
+//   plugins/*          — standalone drop-in plugin jars.
 include(":flink-fuchsia-api", ":flink-fuchsia-web", ":flink-fuchsia-core")
 include(
-    ":plugins:flink-fuchsia-plugin-default-auth",
     ":plugins:flink-fuchsia-plugin-auth-unrestricted",
     ":plugins:flink-fuchsia-plugin-example",
 )

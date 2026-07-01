@@ -4,7 +4,7 @@ import { mount } from "svelte";
 import App from "./App.svelte";
 import { registerAuthPlugin } from "./lib/auth-registry.svelte";
 import { exposeRuntime, loadServerPlugins } from "$lib/runtime";
-import { tokenAuthPlugin } from "@default-auth";
+import { tokenAuthPlugin } from "./builtin/default-auth";
 
 // Publish window.Fuchsia so runtime-loaded plugin modules can register themselves.
 exposeRuntime();
