@@ -20,15 +20,15 @@ The differentiator is RBAC: authentication, per-operation permissions, and a UI 
 ## Repository layout
 
 ```
-fuchsia-spi/        Dependency-free plugin API (no Flink/Netty types). Authorizer authors compile
+flink-fuchsia-spi/        Dependency-free plugin API (no Flink/Netty types). Authorizer authors compile
                     against ONLY this. Package: me.theseems.fuchsia.spi
-fuchsia-core/       The gate + endpoints + the bundled SPA — the deployable UI jar.
+flink-fuchsia-core/       The gate + endpoints + the bundled SPA — the deployable UI jar.
                     Package: me.theseems.fuchsia.{bootstrap,server}
   frontend/         The Svelte 5 SPA (Vite). Builds into ../src/main/resources/web (packed in the jar).
 plugins/
-  fuchsia-default-auth/       Token authorizer + its UI. BUNDLED into the core jar (default auth).
-  fuchsia-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
-  fuchsia-example-plugin/     Standalone reference: a runtime-loaded UI plugin, no SPA rebuild.
+  flink-fuchsia-default-auth/       Token authorizer + its UI. BUNDLED into the core jar (default auth).
+  flink-fuchsia-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
+  flink-fuchsia-example-plugin/     Standalone reference: a runtime-loaded UI plugin, no SPA rebuild.
 ```
 
 Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `1.0-SNAPSHOT`.
@@ -38,24 +38,24 @@ Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `1.
 All from the repo root unless noted.
 
 ```bash
-# Build every module jar (the core fat-jar bundles :fuchsia-spi + :fuchsia-default-auth).
+# Build every module jar (the core fat-jar bundles :flink-fuchsia-spi + :flink-fuchsia-default-auth).
 # The Svelte SPA is built automatically (buildFrontend → processResources) and packed into the jar.
 ./gradlew jar
-#   → fuchsia-core/build/libs/fuchsia-core-1.0-SNAPSHOT.jar  (the deployable UI jar)
+#   → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar  (the deployable UI jar)
 #   → plugins/*/build/libs/*.jar                              (standalone drop-in plugins)
 
 # Frontend-only dev loop (hot reload). Vite serves on :5173 and proxies API calls to a running
 # cluster's Fuchsia gate on :8081 — no jar rebuild needed for UI work.
-cd fuchsia-core/frontend && npm install && npm run dev
+cd flink-fuchsia-core/frontend && npm install && npm run dev
 
 # Type-check the frontend.
-cd fuchsia-core/frontend && npm run check
+cd flink-fuchsia-core/frontend && npm run check
 
 # If you already ran `npm run build` and only want to repackage, skip the npm steps:
 ./gradlew jar -x buildFrontend -x npmInstall
 ```
 
-**Deploy** (not automated here): copy `fuchsia-core-*.jar` (plus any standalone plugin jars) into
+**Deploy** (not automated here): copy `flink-fuchsia-core-*.jar` (plus any standalone plugin jars) into
 `<flink>/lib/`, restart the cluster, and open the JobManager REST port (default `8081`).
 
 ## Architecture
@@ -75,7 +75,7 @@ cd fuchsia-core/frontend && npm run check
 - **Authorizer discovery.** `FuchsiaAuthorizer`s are found via `ServiceLoader`. A non-fallback
   authorizer wins; a `FallbackAuthorizer` (the bundled token auth) is used only if it's the only one;
   if none, deny-all. The marker is checked without constructing the authorizer.
-- **The SPA** (`fuchsia-core/frontend`) talks to the gate over the same origin. It models Flink's REST
+- **The SPA** (`flink-fuchsia-core/frontend`) talks to the gate over the same origin. It models Flink's REST
   shapes into stable internal types (`src/lib/api.ts`, `types.ts`) and is theme-able / plugin-able.
 
 ## Conventions
@@ -95,13 +95,13 @@ cd fuchsia-core/frontend && npm run check
 Fuchsia has **three independent extension seams**. Pick the one(s) you need; a single jar can use
 several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the one exception is
 the bundled default-auth, which is compiled into the core jar). Use the existing modules as templates:
-`plugins/fuchsia-example-plugin` (UI), `plugins/fuchsia-auth-unrestricted` (auth).
+`plugins/flink-fuchsia-example-plugin` (UI), `plugins/flink-fuchsia-auth-unrestricted` (auth).
 
 ### Seam 1 — Authorization (`FuchsiaAuthorizer`)
 
 The most common extension: wire Fuchsia to your identity system (LDAP, OIDC/JWT, session cookie, OPA).
 
-1. New Gradle module under `plugins/`; `compileOnly(project(":fuchsia-spi"))` — **only** the SPI, which
+1. New Gradle module under `plugins/`; `compileOnly(project(":flink-fuchsia-spi"))` — **only** the SPI, which
    is dependency-free.
 2. Implement `me.theseems.fuchsia.spi.FuchsiaAuthorizer`:
    - `Principal authenticate(Map<String,String> headers, String path)` — headers are lower-cased and
@@ -115,21 +115,21 @@ The most common extension: wire Fuchsia to your identity system (LDAP, OIDC/JWT,
 3. Register it: `src/main/resources/META-INF/services/me.theseems.fuchsia.spi.FuchsiaAuthorizer`
    containing your fully-qualified class name.
 4. `./gradlew :plugins:your-auth:jar`, drop the jar in `lib/`. A non-fallback authorizer automatically
-   takes precedence over the bundled token auth. (See `fuchsia-auth-unrestricted` for the minimal shape.)
+   takes precedence over the bundled token auth. (See `flink-fuchsia-auth-unrestricted` for the minimal shape.)
 
 ### Seam 2 — UI extension (`FuchsiaServerPlugin`)
 
 Add a whole new section/page to the dashboard **without rebuilding the SPA** — your assets ship in your
 jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
 
-1. New module; `compileOnly(project(":fuchsia-core"))` (the server-plugin API) and, if your context
-   needs them, `:fuchsia-spi` + `flink-core`.
+1. New module; `compileOnly(project(":flink-fuchsia-core"))` (the server-plugin API) and, if your context
+   needs them, `:flink-fuchsia-spi` + `flink-core`.
 2. Implement `me.theseems.fuchsia.server.FuchsiaServerPlugin`: return a unique `id()`, an `assetRoot()`
    classpath dir (e.g. `"web-ext/<id>"`), and `frontendModules()` (e.g. `["plugin.js"]`). The host
    serves your assets at `/fuchsia/ext/<id>/` and advertises the modules in `/fuchsia/plugins`; the SPA
    imports each at startup.
 3. Ship the assets under `src/main/resources/web-ext/<id>/`. The entry module registers a view via the
-   global API — see `plugins/fuchsia-example-plugin/.../plugin.js`:
+   global API — see `plugins/flink-fuchsia-example-plugin/.../plugin.js`:
    ```js
    window.Fuchsia.registerPlugin({
      id: "example", label: "Example", icon: "plugin", order: 10,
@@ -139,7 +139,7 @@ jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
    A view can be a standalone HTML page (iframe, zero build step) or — if you build against the host —
    a mounted component.
 4. Register via `META-INF/services/me.theseems.fuchsia.server.FuchsiaServerPlugin`. Build, drop in
-   `lib/`. (Full reference: `plugins/fuchsia-example-plugin`.)
+   `lib/`. (Full reference: `plugins/flink-fuchsia-example-plugin`.)
 
 For dynamic server behaviour (e.g. a `/login` that issues a token), also override
 `endpoints(PluginContext)` and return `Endpoint`s; `PluginContext` hands you the `authorizer`, cluster
@@ -149,7 +149,7 @@ info, and Flink `Configuration`.
 
 Plugins that should be part of the core bundle (like the default token-auth UI) live as TS/Svelte under
 their module's `ui/` dir and are imported at SPA build time (see the `@default-auth` alias in
-`fuchsia-core/frontend/vite.config.ts`). Auth UIs register through `registerAuthPlugin` (see
+`flink-fuchsia-core/frontend/vite.config.ts`). Auth UIs register through `registerAuthPlugin` (see
 `src/lib/auth-registry.svelte.ts`) and contribute the account-menu control (token prompt / sign-out).
 Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA rebuild).
 
@@ -158,7 +158,7 @@ Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA
 - **Do not read or grep `.local/` or `.flink-src/`.** They are a full Flink distribution (~1 GB) and
   vendored Flink sources (~280 MB), kept locally for manual testing/reference and **git-ignored**. They
   will blow up search results and context.
-- `fuchsia-core/src/main/resources/web/` is **generated** by the frontend build — never hand-edit it;
+- `flink-fuchsia-core/src/main/resources/web/` is **generated** by the frontend build — never hand-edit it;
   it's git-ignored.
 - Flink REST casing trap: `/jobs/overview` returns `tasks` with **lower-case** state keys
   (`{running: 66}`) while `/jobs/:id` vertices use **UPPER-CASE** (`{RUNNING: 2}`). `api.ts` normalizes

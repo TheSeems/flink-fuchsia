@@ -43,10 +43,10 @@ cluster.
 ```bash
 # Build the deployable UI jar (the Svelte SPA is built and packed automatically).
 ./gradlew jar
-# → fuchsia-core/build/libs/fuchsia-core-1.0-SNAPSHOT.jar
+# → flink-fuchsia-core/build/libs/flink-fuchsia-core-1.0-SNAPSHOT.jar
 
 # Deploy: copy the jar into your Flink distribution and restart.
-cp fuchsia-core/build/libs/fuchsia-core-*.jar "$FLINK_HOME/lib/"
+cp flink-fuchsia-core/build/libs/flink-fuchsia-core-*.jar "$FLINK_HOME/lib/"
 "$FLINK_HOME/bin/stop-cluster.sh" && "$FLINK_HOME/bin/start-cluster.sh"
 
 # Open the JobManager REST port (default :8081). The default token authorizer logs a security
@@ -56,7 +56,7 @@ cp fuchsia-core/build/libs/fuchsia-core-*.jar "$FLINK_HOME/lib/"
 Frontend-only development (hot reload against a running cluster):
 
 ```bash
-cd fuchsia-core/frontend && npm install && npm run dev   # Vite on :5173, proxies API to :8081
+cd flink-fuchsia-core/frontend && npm install && npm run dev   # Vite on :5173, proxies API to :8081
 ```
 
 ## How it works
@@ -72,11 +72,11 @@ flowchart TD
 
 | Module | Role |
 | --- | --- |
-| `fuchsia-spi` | Dependency-free plugin API (`FuchsiaAuthorizer` & friends). |
-| `fuchsia-core` | The gate, endpoints, and the bundled Svelte SPA — the deployable jar. |
-| `plugins/fuchsia-default-auth` | Token authorizer + its UI (bundled into the core jar). |
-| `plugins/fuchsia-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth). |
-| `plugins/fuchsia-example-plugin` | Reference runtime-loaded UI plugin. |
+| `flink-fuchsia-spi` | Dependency-free plugin API (`FuchsiaAuthorizer` & friends). |
+| `flink-fuchsia-core` | The gate, endpoints, and the bundled Svelte SPA — the deployable jar. |
+| `plugins/flink-fuchsia-default-auth` | Token authorizer + its UI (bundled into the core jar). |
+| `plugins/flink-fuchsia-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth). |
+| `plugins/flink-fuchsia-example-plugin` | Reference runtime-loaded UI plugin. |
 
 ## Writing plugins
 
