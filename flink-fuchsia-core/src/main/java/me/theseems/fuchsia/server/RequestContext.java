@@ -3,7 +3,7 @@ package me.theseems.fuchsia.server;
 import java.util.function.Supplier;
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Principal;
 
 /**
  * Request-scoped data handed to every endpoint. {@code principal} is a lazy supplier, so endpoints

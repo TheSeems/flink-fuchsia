@@ -7,7 +7,7 @@ import me.theseems.fuchsia.server.FuchsiaComponents;
 import me.theseems.fuchsia.server.HttpResult;
 import me.theseems.fuchsia.server.Json;
 import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Principal;
 import org.apache.flink.shaded.netty4.io.netty.buffer.ByteBuf;
 import org.apache.flink.shaded.netty4.io.netty.buffer.Unpooled;
 import org.apache.flink.shaded.netty4.io.netty.channel.ChannelDuplexHandler;

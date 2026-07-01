@@ -2,7 +2,7 @@ package me.theseems.fuchsia.server;
 
 import java.util.List;
 import java.util.function.Supplier;
-import me.theseems.fuchsia.spi.Principal;
+import me.theseems.fuchsia.api.Principal;
 
 /** Dispatches a Fuchsia-owned request to the first matching {@link Endpoint}. */
 public final class FuchsiaApi {

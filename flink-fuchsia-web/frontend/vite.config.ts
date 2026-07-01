@@ -11,7 +11,7 @@ export default defineConfig({
       // `$lib` = the host's shared plugin API; `@default-auth` = the bundled default-auth plugin's UI,
       // which lives in its own Gradle module alongside the plugin's backend.
       $lib: resolve(__dirname, "src/lib"),
-      "@default-auth": resolve(__dirname, "../../plugins/flink-fuchsia-default-auth/ui"),
+      "@default-auth": resolve(__dirname, "../../plugins/flink-fuchsia-plugin-default-auth/ui"),
     },
   },
   build: {

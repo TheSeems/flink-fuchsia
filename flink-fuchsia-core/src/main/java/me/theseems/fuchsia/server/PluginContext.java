@@ -2,7 +2,7 @@ package me.theseems.fuchsia.server;
 
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.spi.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.FuchsiaAuthorizer;
 import org.apache.flink.configuration.Configuration;
 
 /**

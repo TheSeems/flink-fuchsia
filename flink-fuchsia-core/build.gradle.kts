@@ -3,29 +3,27 @@ plugins {
 }
 
 group = "me.theseems"
-version = "1.0-SNAPSHOT"
+// Release CI passes -PreleaseVersion=<tag> so the jar is named after the tag; local builds stay SNAPSHOT.
+version = providers.gradleProperty("releaseVersion").getOrElse("1.0-SNAPSHOT")
 
 repositories {
     mavenCentral()
 }
 
-val flinkVersion = "1.20.5"
-
 dependencies {
     // Lombok @Value generates the immutable DTOs; compile-time only.
-    compileOnly("org.projectlombok:lombok:1.18.34")
-    annotationProcessor("org.projectlombok:lombok:1.18.34")
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
 
-    implementation(project(":flink-fuchsia-spi"))
-    // Default authorizer — discovered via ServiceLoader, bundled so default auth works out of the box.
-    runtimeOnly(project(":plugins:flink-fuchsia-default-auth"))
-    // The built Svelte SPA (resources jar under web/), bundled so the gate serves it from the classpath.
+    implementation(project(":flink-fuchsia-api"))
+
     runtimeOnly(project(":flink-fuchsia-web"))
+    runtimeOnly(project(":plugins:flink-fuchsia-plugin-default-auth"))
 
     // Flink is provided by the cluster, so compileOnly — never ship it. flink-runtime transitively
     // brings the shaded Netty + Jackson and the InboundChannelHandlerFactory SPI we use.
-    compileOnly("org.apache.flink:flink-runtime:$flinkVersion")
-    compileOnly("org.apache.flink:flink-core:$flinkVersion")
+    compileOnly(libs.flink.runtime)
+    compileOnly(libs.flink.core)
 }
 
 java {

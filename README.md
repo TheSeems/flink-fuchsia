@@ -27,11 +27,11 @@ that respects per-user permissions, and **forwards allowed traffic to Flink's ow
 
 ## Screenshots
 
-| Cluster overview | Task Managers |
-| --- | --- |
-| [![Cluster overview](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Task Managers](docs/screenshots/taskmanagers.png)](docs/screenshots/taskmanagers.png) |
-| **Job Manager** | **Job graph (dark theme)** |
-| [![Job Manager](docs/screenshots/jobmanager.png)](docs/screenshots/jobmanager.png) | [![Job graph, dark theme](docs/screenshots/job-dag-dark.png)](docs/screenshots/job-dag-dark.png) |
+| Cluster overview                                                                    | Task Managers                                                                                    |
+|-------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
+| [![Cluster overview](docs/screenshots/overview.png)](docs/screenshots/overview.png) | [![Task Managers](docs/screenshots/taskmanagers.png)](docs/screenshots/taskmanagers.png)         |
+| **Job Manager**                                                                     | **Job graph (dark theme)**                                                                       |
+| [![Job Manager](docs/screenshots/jobmanager.png)](docs/screenshots/jobmanager.png)  | [![Job graph, dark theme](docs/screenshots/job-dag-dark.png)](docs/screenshots/job-dag-dark.png) |
 
 The job graph shades each operator by live load — green flow when healthy, reddening as it gets busy,
 graying under backpressure — and ships in both light and dark themes.
@@ -71,14 +71,14 @@ flowchart TD
     G -->|allowed Flink request| F["Flink's own REST API<br/>forwarded unchanged"]
 ```
 
-| Module | Role |
-| --- | --- |
-| `flink-fuchsia-spi` | Dependency-free plugin API (`FuchsiaAuthorizer` & friends). |
-| `flink-fuchsia-web` | The Svelte SPA, built by Vite into a resources jar that core bundles. |
-| `flink-fuchsia-core` | The gate, endpoints, and the built-in **Submit Job** UI — the deployable jar (bundles the SPA + default-auth). |
-| `plugins/flink-fuchsia-default-auth` | Token authorizer + its UI (bundled into the core jar). |
-| `plugins/flink-fuchsia-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth). |
-| `plugins/flink-fuchsia-example-plugin` | Reference runtime-loaded UI plugin. |
+| Module                                           | Role                                                                                                           |
+|--------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| `flink-fuchsia-api`                              | Dependency-free plugin API (`FuchsiaAuthorizer` & friends).                                                    |
+| `flink-fuchsia-web`                              | The Svelte SPA, built by Vite into a resources jar that core bundles.                                          |
+| `flink-fuchsia-core`                             | The gate, endpoints, and the built-in **Submit Job** UI — the deployable jar (bundles the SPA + default-auth). |
+| `plugins/flink-fuchsia-plugin-default-auth`      | Token authorizer + its UI (bundled into the core jar).                                                         |
+| `plugins/flink-fuchsia-plugin-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth).                                                   |
+| `plugins/flink-fuchsia-plugin-example`           | Reference runtime-loaded UI plugin.                                                                            |
 
 ## Writing plugins
 
