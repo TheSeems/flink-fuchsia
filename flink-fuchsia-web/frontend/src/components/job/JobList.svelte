@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { JobSummary } from "../../lib/types";
-  import { duration } from "../../lib/format";
-  import { statusColor } from "../../lib/status";
+  import type { JobSummary } from "$lib/types";
+  import { duration } from "$lib/format";
+  import { statusColor } from "$lib/status";
   import StatusPill from "../common/StatusPill.svelte";
   import TaskBadge from "../common/TaskBadge.svelte";
 

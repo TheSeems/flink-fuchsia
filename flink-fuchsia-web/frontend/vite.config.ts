@@ -27,9 +27,10 @@ export default defineConfig({
       // In dev, forward the Flink-shape API roots to the running cluster's gate; everything else
       // (index.html, /src/*, /@vite) stays local.
       ...Object.fromEntries(
-        ["/fuchsia", "/overview", "/jobs", "/jobmanager", "/taskmanagers"].map((p) => [
+        ["/fuchsia", "/overview", "/jobs", "/jars", "/jobmanager", "/taskmanagers"].map((p) => [
           p,
-          { target: "http://taxi-agiotage-jobmanager-testing-58.vla.yp-c.yandex.net", changeOrigin: true },
+          // Local cluster by default
+          { target: "http://localhost:8081", changeOrigin: true },
         ]),
       ),
     },

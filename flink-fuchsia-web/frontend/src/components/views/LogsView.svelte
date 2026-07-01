@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Identity } from "../../lib/types";
-  import { api } from "../../lib/api";
-  import { can } from "../../lib/auth";
-  import { bytes } from "../../lib/format";
+  import type { Identity } from "$lib/types";
+  import { api } from "$lib/api";
+  import { can } from "$lib/auth";
+  import { bytes } from "$lib/format";
   import Button from "../../lib/ui/Button.svelte";
 
   let { identity }: { identity: Identity } = $props();

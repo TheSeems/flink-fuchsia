@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Vertex } from "../../lib/types";
-  import { compact } from "../../lib/format";
+  import type { Vertex } from "$lib/types";
+  import { compact } from "$lib/format";
   import { statusColor as flinkStatusColor } from "../../lib/status";
   import { series } from "../../lib/history.svelte";
   import { settings } from "../../lib/settings.svelte";

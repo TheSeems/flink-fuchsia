@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Identity, JobDetail, SubtaskInfo, Vertex } from "../../lib/types";
-  import { can } from "../../lib/auth";
-  import { api } from "../../lib/api";
-  import { bytes, compact, duration, ago } from "../../lib/format";
+  import type { Identity, JobDetail, SubtaskInfo, Vertex } from "$lib/types";
+  import { can } from "$lib/auth";
+  import { api } from "$lib/api";
+  import { bytes, compact, duration, ago } from "$lib/format";
   import Dag from "./Dag.svelte";
   import Readout from "../common/Readout.svelte";
   import StatusPill from "../common/StatusPill.svelte";

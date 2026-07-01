@@ -1,10 +1,10 @@
 <script lang="ts">
   // Job detail shell: header, actions, rescale dialog, tab bar. Each tab's content lives in its own component.
-  import type { Identity, JobDetail, Permission, Vertex } from "../../lib/types";
-  import { can, denyReason } from "../../lib/auth";
-  import { api } from "../../lib/api";
+  import type { Identity, JobDetail, Permission, Vertex } from "$lib/types";
+  import { can, denyReason } from "$lib/auth";
+  import { api } from "$lib/api";
   import { nav } from "../../lib/route.svelte";
-  import { duration } from "../../lib/format";
+  import { duration } from "$lib/format";
   import StatusPill from "../common/StatusPill.svelte";
   import Button from "../../lib/ui/Button.svelte";
   import Modal from "../../lib/ui/Modal.svelte";

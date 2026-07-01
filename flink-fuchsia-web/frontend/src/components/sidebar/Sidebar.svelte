@@ -1,8 +1,8 @@
 <script lang="ts">
   import flinkLogo from "../../assets/flink.svg";
-  import type { ClusterOverview, Identity } from "../../lib/types";
+  import type { ClusterOverview, Identity } from "$lib/types";
   import { activeLogsProvider } from "../../lib/plugins.svelte";
-  import { isLinkView } from "../../lib/plugin-view";
+  import { isLinkView } from "$lib/plugin-view";
   import NavIcon from "./NavIcon.svelte";
   import SidebarAccount from "./SidebarAccount.svelte";
 

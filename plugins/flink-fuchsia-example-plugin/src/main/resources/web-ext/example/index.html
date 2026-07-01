@@ -53,6 +53,7 @@
     </div>
     <script type="module">
       try {
+        alert(window.Fuchsia)
         const me = await fetch("/fuchsia/me").then((r) => r.json());
         document.getElementById("who").textContent =
           "fetched /fuchsia/me → " + me.user + " · " + ((me.roles || []).join(", ") || "no roles");

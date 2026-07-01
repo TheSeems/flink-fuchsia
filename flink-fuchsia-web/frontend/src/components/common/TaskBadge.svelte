@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { STATUS_COLORS, TASK_STATUS_ORDER } from "../../lib/status";
+  import { STATUS_COLORS, TASK_STATUS_ORDER } from "$lib/status";
 
   let { tasks }: { tasks: Record<string, number> } = $props();
 

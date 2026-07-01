@@ -74,7 +74,8 @@ flowchart TD
 | Module | Role |
 | --- | --- |
 | `flink-fuchsia-spi` | Dependency-free plugin API (`FuchsiaAuthorizer` & friends). |
-| `flink-fuchsia-core` | The gate, endpoints, and the bundled Svelte SPA — the deployable jar. |
+| `flink-fuchsia-web` | The Svelte SPA, built by Vite into a resources jar that core bundles. |
+| `flink-fuchsia-core` | The gate, endpoints, and the built-in **Submit Job** UI — the deployable jar (bundles the SPA + default-auth). |
 | `plugins/flink-fuchsia-default-auth` | Token authorizer + its UI (bundled into the core jar). |
 | `plugins/flink-fuchsia-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth). |
 | `plugins/flink-fuchsia-example-plugin` | Reference runtime-loaded UI plugin. |

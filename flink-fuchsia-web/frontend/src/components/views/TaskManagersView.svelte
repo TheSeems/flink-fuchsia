@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { TaskManager } from "../../lib/types";
-  import { statusColor } from "../../lib/status";
+  import type { TaskManager } from "$lib/types";
+  import { statusColor } from "$lib/status";
   import Readout from "../common/Readout.svelte";
   import MetricStrip from "../../lib/ui/MetricStrip.svelte";
   import Table from "../../lib/ui/Table.svelte";
@@ -72,6 +72,10 @@
     padding: 26px 30px 44px;
     overflow-y: auto;
     flex: 1;
+  }
+  /* Data cells are short identifiers/counts — keep each on one line (they wrapped at high UI scale). */
+  td {
+    white-space: nowrap;
   }
   h2 {
     font-family: var(--display);

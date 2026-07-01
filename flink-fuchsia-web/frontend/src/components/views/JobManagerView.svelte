@@ -1,7 +1,7 @@
 <script lang="ts">
-  import type { ClusterInfo, ClusterOverview, ConfigEntry, Identity } from "../../lib/types";
-  import { can } from "../../lib/auth";
-  import { api } from "../../lib/api";
+  import type { ClusterInfo, ClusterOverview, ConfigEntry, Identity } from "$lib/types";
+  import { can } from "$lib/auth";
+  import { api } from "$lib/api";
   import Readout from "../common/Readout.svelte";
   import MetricStrip from "../../lib/ui/MetricStrip.svelte";
   import Table from "../../lib/ui/Table.svelte";
@@ -100,8 +100,22 @@
     font-size: 11px;
     color: var(--ink-3);
   }
+  /* Fixed layout so the value column gets the majority (~2/3); keys are shorter and wrap within their
+     column if long. Top-align so the key sits at a tall value's first line, and break long unbroken
+     tokens (e.g. env.java.opts.all) instead of overflowing. */
+  .page :global(table) {
+    table-layout: fixed;
+  }
+  th:first-child {
+    width: 34%;
+  }
   td.key {
     color: var(--ink);
-    width: 42%;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  td.val {
+    vertical-align: top;
+    overflow-wrap: anywhere;
   }
 </style>

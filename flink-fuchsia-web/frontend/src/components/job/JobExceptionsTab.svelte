@@ -1,8 +1,8 @@
 <script lang="ts">
-  import type { Identity, JobDetail } from "../../lib/types";
-  import { api } from "../../lib/api";
+  import type { Identity, JobDetail } from "$lib/types";
+  import { api } from "$lib/api";
   import { polled } from "../../lib/resource.svelte";
-  import { ago } from "../../lib/format";
+  import { ago } from "$lib/format";
   import Empty from "../../lib/ui/Empty.svelte";
 
   let { job, identity, now }: { job: JobDetail; identity: Identity; now: number } = $props();

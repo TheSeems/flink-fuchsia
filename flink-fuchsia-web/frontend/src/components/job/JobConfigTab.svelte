@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Identity, JobDetail } from "../../lib/types";
-  import { api } from "../../lib/api";
+  import type { Identity, JobDetail } from "$lib/types";
+  import { api } from "$lib/api";
   import { polled } from "../../lib/resource.svelte";
   import Table from "../../lib/ui/Table.svelte";
 

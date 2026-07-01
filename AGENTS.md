@@ -24,8 +24,8 @@ flink-fuchsia-spi/        Dependency-free plugin API (no Flink/Netty types). Aut
                     against ONLY this. Package: me.theseems.fuchsia.spi
 flink-fuchsia-web/        The Svelte 5 SPA (Vite). Built into a resources jar (assets under web/); keeps
   frontend/         the Node/Vite toolchain out of the Java modules. core bundles this jar.
-flink-fuchsia-core/       The gate + endpoints — the deployable UI jar (bundles the SPA + default-auth).
-                    Package: me.theseems.fuchsia.{bootstrap,server}
+flink-fuchsia-core/       The gate + endpoints + the built-in "Submit Job" plugin (server/builtin) — the
+                    deployable UI jar (bundles the SPA + default-auth). Package: me.theseems.fuchsia.{bootstrap,server}
 plugins/
   flink-fuchsia-default-auth/       Token authorizer + its UI. BUNDLED into the core jar (default auth).
   flink-fuchsia-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
