@@ -4,10 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 import me.theseems.fuchsia.spi.Principal;
 
-/**
- * Dispatches a Fuchsia-owned request to the first matching {@link Endpoint}. Just the registry plus
- * match-picking; no Netty coupling.
- */
+/** Dispatches a Fuchsia-owned request to the first matching {@link Endpoint}. */
 public final class FuchsiaApi {
 
     private final List<Endpoint> endpoints;

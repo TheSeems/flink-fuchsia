@@ -8,10 +8,7 @@ import me.theseems.fuchsia.server.LeaderInfo;
 import me.theseems.fuchsia.server.Request;
 import me.theseems.fuchsia.server.RequestContext;
 
-/**
- * GET /fuchsia/cluster — static host identity plus <b>live</b> leadership read per request from
- * {@link LeaderInfo}, so under HA each JobManager reports the real leader and tracks failovers.
- */
+/** GET /fuchsia/cluster — static host identity plus live leadership read per request from {@link LeaderInfo}. */
 public final class ClusterEndpoint implements Endpoint {
 
     private final ClusterInfoDto base;

@@ -10,24 +10,20 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Live leadership, read from Flink's HA backend (ZooKeeper / Kubernetes) rather than assumed —
- * Fuchsia's handler runs in <em>every</em> JobManager, so it can't just claim to lead. A leader
- * retriever pushes us the current leader's REST address (and again on each failover); we compare it to
- * this node's for {@link #isLeader()}. Standalone (no HA) reports the configured address and so reads
- * as leader.
+ * Live leadership from Flink's HA backend: the handler runs in every JobManager, so it can't assume it
+ * leads. A retriever pushes the current leader's REST address (and again on each failover); we compare
+ * it to this node's for {@link #isLeader()}. Standalone (no HA) reads as leader.
  *
  * <p>Set up on a daemon thread because building the HA client can touch ZK/K8s and must not block the
- * Netty event loop. Until the first notification — or if HA setup fails — we assume this node leads.
- * {@code leaderAddress} is volatile so {@link ClusterEndpoint} can poll it without blocking.
+ * Netty event loop. Until the first notification (or if HA setup fails) we assume this node leads.
  */
 public final class LeaderInfo {
 
     private static final Logger log = LoggerFactory.getLogger(LeaderInfo.class);
 
-    /** This JobManager's own REST endpoint, {@code host:port} — compared against the leader address. */
     private final String selfRestEndpoint;
 
-    /** Latest leader REST address from Flink (URL-ish), or {@code null} until the first notification. */
+    /** volatile so {@link ClusterEndpoint} polls it without blocking; {@code null} until first notification. */
     private volatile String leaderAddress;
 
     public LeaderInfo(Configuration configuration, String selfRestEndpoint) {
@@ -55,7 +51,6 @@ public final class LeaderInfo {
             });
             log.info("[fuchsia] leader retrieval started; this node is {}", selfRestEndpoint);
         } catch (Throwable t) {
-            // No HA, or it couldn't start: assume single-JM leadership.
             log.warn("[fuchsia] leader retrieval unavailable ({}); assuming this node leads", t.toString());
             leaderAddress = selfRestEndpoint;
         }
@@ -73,7 +68,7 @@ public final class LeaderInfo {
         return a != null && normalize(a).equalsIgnoreCase(selfRestEndpoint);
     }
 
-    /** Flink hands the REST leader as e.g. {@code http://host:port/...}; reduce it to {@code host:port}. */
+    /** Flink hands the leader as {@code http://host:port/...}; reduce to {@code host:port}. */
     private static String normalize(String address) {
         String s = address;
         int scheme = s.indexOf("://");

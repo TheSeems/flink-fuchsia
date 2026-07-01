@@ -1,6 +1,5 @@
-// Token-auth — the FRONTEND half of the :default-auth plugin (its backend half is TokenAuthorizer).
-// Stores the security token (the one the server logs at startup), sends it as a Bearer credential on
-// every request, and lets the UI prompt for it. Imports the host's plugin API via the `$lib` alias.
+// Frontend half of the :default-auth plugin (backend half is TokenAuthorizer). Stores the security token
+// the server logs at startup and sends it as a Bearer credential on every request.
 import { api } from "$lib/api";
 import { refreshCredentials } from "$lib/auth-state.svelte";
 import type { AuthProvider } from "$lib/auth-provider";

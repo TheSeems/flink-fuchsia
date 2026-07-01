@@ -14,11 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Zero-config auto-start hook. Flink's REST server discovers this factory via ServiceLoader and calls
- * {@link #createHandler} per connection; we return a {@link FuchsiaGateHandler} that reskins the
- * dashboard and gates every REST request. Drop the JAR in lib/ and the UI becomes Fuchsia, RBAC
- * included. The active {@link FuchsiaAuthorizer} is itself chosen via ServiceLoader (see below).
- *
+ * Auto-start hook: Flink's REST server discovers this via ServiceLoader and calls {@link #createHandler}
+ * per connection, returning a {@link FuchsiaGateHandler} that reskins and gates the dashboard.
  * Registered in META-INF/services/org.apache.flink.runtime.io.network.netty.InboundChannelHandlerFactory.
  */
 public final class FuchsiaChannelHandlerFactory implements InboundChannelHandlerFactory {
@@ -50,9 +47,8 @@ public final class FuchsiaChannelHandlerFactory implements InboundChannelHandler
                 ServiceLoader.load(FuchsiaAuthorizer.class, FuchsiaChannelHandlerFactory.class.getClassLoader())
                         .stream().collect(java.util.stream.Collectors.toList());
 
-        // Prefer a real authorizer; fall back to a marked fallback (e.g. the default token authorizer).
-        // We pick by the provider's type so an unused fallback is never instantiated (its constructor
-        // may log a generated token).
+        // Prefer a real authorizer over a fallback, picking by provider type so an unused fallback is
+        // never instantiated (its constructor may log a generated token).
         Optional<ServiceLoader.Provider<FuchsiaAuthorizer>> chosen =
                 providers.stream().filter(p -> !isFallback(p.type())).findFirst()
                         .or(() -> providers.stream().filter(p -> isFallback(p.type())).findFirst());

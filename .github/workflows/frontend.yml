@@ -1,0 +1,49 @@
+name: Frontend
+
+# Lint, format, type-check and build the Svelte SPA. Runs only when the web module changes, so a
+# frontend-only edit doesn't spin up the (heavier) Java build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "flink-fuchsia-web/**"
+      - ".github/workflows/frontend.yml"
+  pull_request:
+    paths:
+      - "flink-fuchsia-web/**"
+      - ".github/workflows/frontend.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: flink-fuchsia-web/frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: flink-fuchsia-web/frontend/package-lock.json
+
+      - name: Install deps
+        run: npm ci
+
+      # Gradle's `vite build` doesn't fail on lint/type errors, so gate them here. The final `build`
+      # verifies the SPA actually compiles — the Java build workflow doesn't run for web-only changes.
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Build SPA
+        run: npm run build

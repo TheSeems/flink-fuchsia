@@ -1,6 +1,7 @@
 # Fuchsia
 
-[![CI](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml)
+[![Build](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml)
+[![Frontend](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml)
 
 A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
 no Flink fork required.
@@ -56,7 +57,7 @@ cp flink-fuchsia-core/build/libs/flink-fuchsia-core-*.jar "$FLINK_HOME/lib/"
 Frontend-only development (hot reload against a running cluster):
 
 ```bash
-cd flink-fuchsia-core/frontend && npm install && npm run dev   # Vite on :5173, proxies API to :8081
+cd flink-fuchsia-web/frontend && npm install && npm run dev   # Vite on :5173, proxies API to :8081
 ```
 
 ## How it works

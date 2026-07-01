@@ -28,8 +28,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The authorization gateway in Flink's REST pipeline: a thin Netty coordinator where the api serves
- * the Fuchsia surface and the gate decides forward-or-deny. One instance per connection; serial requests.
+ * Netty handler in Flink's REST pipeline: the api serves the Fuchsia surface, the gate decides
+ * forward-or-deny. One instance per connection; serial requests.
  */
 public final class FuchsiaGateHandler extends ChannelDuplexHandler {
 
@@ -37,8 +37,8 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
 
     private final FuchsiaComponents components;
 
-    // Authenticate once per credential set — keep-alive connections re-send the same headers on every
-    // poll and the authorizer runs on the Netty event loop.
+    // Cache auth per credential set: keep-alive polls re-send the same headers and the authorizer
+    // runs on the Netty event loop.
     private String authKey;
     private Principal authPrincipal = Principal.ANONYMOUS;
 
@@ -66,8 +66,7 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
         String method = req.method().name();
         Map<String, String> headers = headerMap(req);
 
-        // Fuchsia-owned paths never touch Flink; auth is resolved lazily. Endpoints get the full
-        // request so a proxying one can forward it upstream verbatim.
+        // Fuchsia-owned paths never touch Flink; auth is resolved lazily.
         Request fuchsiaRequest = new Request(method, path, rawQuery(req.uri()), headers, bodyBytes(req));
         HttpResult served = components.api().serve(fuchsiaRequest, () -> resolvePrincipal(headers, path));
         if (served != null) {
@@ -97,8 +96,7 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
         return q < 0 ? null : uri.substring(q + 1);
     }
 
-    /** Copy the body without consuming it — {@code getBytes} leaves the reader index untouched so the
-     *  request can still be forwarded to Flink. */
+    /** Copy the body via {@code getBytes} (leaves the reader index untouched) so it can still be forwarded. */
     private static byte[] bodyBytes(FullHttpRequest req) {
         ByteBuf content = req.content();
         int len = content.readableBytes();
@@ -117,13 +115,12 @@ public final class FuchsiaGateHandler extends ChannelDuplexHandler {
         return m;
     }
 
-    /** Write one of our own (non-forwarded) responses straight back to the client. */
+    /** Write one of our own responses straight back to the client. */
     private void respond(ChannelHandlerContext ctx, FullHttpRequest req, HttpResult res) {
         FullHttpResponse resp = new DefaultFullHttpResponse(
                 HttpVersion.HTTP_1_1, HttpResponseStatus.valueOf(res.status()), Unpooled.wrappedBuffer(res.body()));
         resp.headers().set(HttpHeaderNames.CONTENT_TYPE, res.contentType());
-        // Extra response headers (e.g. a proxied upstream's Set-Cookie / Cache-Control). Set before
-        // content-length/connection so our own framing always wins.
+        // Extra headers first, so our own content-length/connection framing always wins.
         for (Map.Entry<String, String> h : res.headers().entrySet()) {
             resp.headers().set(h.getKey(), h.getValue());
         }

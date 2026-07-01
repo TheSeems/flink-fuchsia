@@ -5,9 +5,8 @@ import lombok.Value;
 import lombok.experimental.Accessors;
 
 /**
- * A ready-to-write HTTP result, transport-agnostic. {@code headers} are extra response headers beyond
- * content-type/length — e.g. a proxied upstream's {@code Set-Cookie} / {@code Cache-Control} — and are
- * usually empty; use {@link #of} for that common case.
+ * A transport-agnostic HTTP result. {@code headers} are extra response headers beyond
+ * content-type/length, usually empty; use {@link #of} for that case.
  */
 @Value
 @Accessors(fluent = true)

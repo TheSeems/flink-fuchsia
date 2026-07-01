@@ -3,13 +3,10 @@ package me.theseems.fuchsia.spi;
 import java.util.Map;
 
 /**
- * The Fuchsia authorization SPI — the permission model Flink lacks. Ship an implementation (LDAP,
- * OIDC/JWT, OPA) as a JAR in lib/; it's discovered via ServiceLoader. Dependency-free, so implementer
- * JARs depend only on this.
+ * The Fuchsia authorization SPI. Ship an implementation as a JAR in lib/; discovered via ServiceLoader.
  * <p>
- * CONTRACT: {@link #authenticate} and {@link #authorize} run on Flink's Netty event loop, so they MUST
- * be fast and non-blocking (validate locally, refresh remote state in the background). Results are
- * cached per connection — the cost is per credential-set, not per request.
+ * CONTRACT: both methods run on Flink's Netty event loop, so they MUST be fast and non-blocking.
+ * Results are cached per connection.
  */
 public interface FuchsiaAuthorizer {
 
@@ -19,10 +16,8 @@ public interface FuchsiaAuthorizer {
     }
 
     /**
-     * Resolve the caller from request headers; return {@link Principal#ANONYMOUS} if none. Headers are
-     * lower-cased and include {@code cookie} and {@code authorization} — validate a session cookie,
-     * bearer token, or SSO assertion and map it to a {@link Principal}. This is the seam where custom
-     * auth plugs in.
+     * Resolve the caller from request headers (lower-cased, include {@code cookie}/{@code authorization});
+     * return {@link Principal#ANONYMOUS} if none.
      */
     Principal authenticate(Map<String, String> headers, String path);
 
