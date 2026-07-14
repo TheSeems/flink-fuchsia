@@ -31,7 +31,8 @@ flink-fuchsia-core/       The gate + endpoints + built-in plugins — the token 
                     The default-auth UI lives at flink-fuchsia-web/frontend/src/builtin/default-auth.
 plugins/
   flink-fuchsia-plugin-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
-  flink-fuchsia-plugin-example/            Standalone reference: a runtime-loaded UI plugin, no SPA rebuild.
+examples/
+  flink-fuchsia-plugin-example/            Reference runtime-loaded UI plugin, no SPA rebuild. Never released.
 ```
 
 Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `0.1.1-SNAPSHOT`.
@@ -99,7 +100,7 @@ cd flink-fuchsia-web/frontend && npm run check
 Fuchsia has **three independent extension seams**. Pick the one(s) you need; a single jar can use
 several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the exceptions are the
 built-in token auth + Submit Job, which live in the core module). Use the existing modules as templates:
-`plugins/flink-fuchsia-plugin-example` (UI), `plugins/flink-fuchsia-plugin-auth-unrestricted` (auth).
+`examples/flink-fuchsia-plugin-example` (UI), `plugins/flink-fuchsia-plugin-auth-unrestricted` (auth).
 
 ### Seam 1 — Authorization (`FuchsiaAuthorizer`)
 
@@ -133,7 +134,7 @@ jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
    serves your assets at `/fuchsia/ext/<id>/` and advertises the modules in `/fuchsia/plugins`; the SPA
    imports each at startup.
 3. Ship the assets under `src/main/resources/web-ext/<id>/`. The entry module registers a view via the
-   global API — see `plugins/flink-fuchsia-plugin-example/.../plugin.js`:
+   global API — see `examples/flink-fuchsia-plugin-example/.../plugin.js`:
    ```js
    window.Fuchsia.registerPlugin({
      id: "example", label: "Example", icon: "plugin", order: 10,
@@ -143,7 +144,7 @@ jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
    A view can be a standalone HTML page (iframe, zero build step) or — if you build against the host —
    a mounted component.
 4. Register via `META-INF/services/me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin`. Build, drop in
-   `lib/`. (Full reference: `plugins/flink-fuchsia-plugin-example`.)
+   `lib/`. (Full reference: `examples/flink-fuchsia-plugin-example`.)
 
 For dynamic server behaviour (e.g. a `/login` that issues a token), also override
 `endpoints(PluginContext)` and return `Endpoint`s; `PluginContext` hands you the `authorizer`, cluster

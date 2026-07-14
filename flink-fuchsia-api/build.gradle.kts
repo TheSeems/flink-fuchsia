@@ -6,13 +6,13 @@ plugins {
 }
 
 group = "me.theseems.fuchsia"
+version = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.fuchsia.get())
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    // Lombok @Value generates the immutable DTOs; compile-time only.
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
 

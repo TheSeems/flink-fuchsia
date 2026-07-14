@@ -4,7 +4,7 @@ plugins {
 
 group = "me.theseems"
 // Release CI passes -PreleaseVersion=<tag> so the jar is named after the tag; local builds stay SNAPSHOT.
-version = providers.gradleProperty("releaseVersion").getOrElse("0.1.1-SNAPSHOT")
+version = providers.gradleProperty("releaseVersion").getOrElse(libs.versions.fuchsia.get())
 
 repositories {
     mavenCentral()

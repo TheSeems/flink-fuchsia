@@ -77,7 +77,7 @@ flowchart TD
 | `flink-fuchsia-web`                              | The Svelte SPA, built by Vite into a resources jar that core bundles.                                          |
 | `flink-fuchsia-core`                             | The gate, endpoints, and built-in plugins (token auth + **Submit Job** UI) — the deployable jar (bundles the SPA). |
 | `plugins/flink-fuchsia-plugin-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth).                                                   |
-| `plugins/flink-fuchsia-plugin-example`           | Reference runtime-loaded UI plugin.                                                                            |
+| `examples/flink-fuchsia-plugin-example`          | Reference runtime-loaded UI plugin (not released).                                                             |
 
 ## Writing plugins
 
