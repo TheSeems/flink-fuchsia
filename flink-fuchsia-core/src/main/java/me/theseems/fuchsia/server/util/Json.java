@@ -1,6 +1,9 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.server.util;
 
 import java.nio.charset.StandardCharsets;
+
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.server.dto.ErrorBody;
 import org.apache.flink.shaded.jackson2.com.fasterxml.jackson.annotation.JsonAutoDetect;
 import org.apache.flink.shaded.jackson2.com.fasterxml.jackson.annotation.PropertyAccessor;
 import org.apache.flink.shaded.jackson2.com.fasterxml.jackson.databind.ObjectMapper;

@@ -2,12 +2,12 @@ package me.theseems.fuchsia.server.endpoints;
 
 import java.util.List;
 import java.util.Map;
-import me.theseems.fuchsia.server.Endpoint;
-import me.theseems.fuchsia.server.HttpResult;
-import me.theseems.fuchsia.server.Json;
+import me.theseems.fuchsia.api.http.Endpoint;
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.api.http.Request;
+import me.theseems.fuchsia.api.http.RequestContext;
+import me.theseems.fuchsia.server.util.Json;
 import me.theseems.fuchsia.server.PluginInfo;
-import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.server.RequestContext;
 
 /**
  * GET /fuchsia/plugins — `{ authorizer, plugins: [{id,name,ui}], modules: [url] }`: the active

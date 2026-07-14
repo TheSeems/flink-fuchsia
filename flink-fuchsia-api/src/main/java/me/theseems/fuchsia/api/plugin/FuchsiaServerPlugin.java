@@ -1,10 +1,12 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.api.plugin;
+
+import me.theseems.fuchsia.api.http.Endpoint;
 
 import java.util.List;
 
 /**
  * Server-side extension point: a JAR in lib/, discovered via ServiceLoader (register in
- * {@code META-INF/services/me.theseems.fuchsia.server.FuchsiaServerPlugin}). Gets a URL namespace at
+ * {@code META-INF/services/me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin}). Gets a URL namespace at
  * {@code /fuchsia/ext/<id>/}; serve assets via {@link #assetRoot()}, import modules via
  * {@link #frontendModules()}, add dynamic behaviour via {@link #endpoints}.
  */

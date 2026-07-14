@@ -2,10 +2,10 @@ package me.theseems.fuchsia.auth.unrestricted;
 
 import java.util.List;
 import java.util.Map;
-import me.theseems.fuchsia.api.Decision;
-import me.theseems.fuchsia.api.FlinkOperation;
-import me.theseems.fuchsia.api.FuchsiaAuthorizer;
-import me.theseems.fuchsia.api.Principal;
+import me.theseems.fuchsia.api.security.Decision;
+import me.theseems.fuchsia.api.operation.FlinkOperation;
+import me.theseems.fuchsia.api.security.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.security.Principal;
 
 /**
  * Allows every request as a single admin identity — no token, no login. For trusted/single-tenant or

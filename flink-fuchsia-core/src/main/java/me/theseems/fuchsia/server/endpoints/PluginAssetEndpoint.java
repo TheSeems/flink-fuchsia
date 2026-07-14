@@ -3,12 +3,12 @@ package me.theseems.fuchsia.server.endpoints;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import me.theseems.fuchsia.server.Endpoint;
-import me.theseems.fuchsia.server.FuchsiaServerPlugin;
-import me.theseems.fuchsia.server.HttpResult;
-import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.server.RequestContext;
-import me.theseems.fuchsia.server.StaticFiles;
+import me.theseems.fuchsia.api.http.Endpoint;
+import me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin;
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.api.http.Request;
+import me.theseems.fuchsia.api.http.RequestContext;
+import me.theseems.fuchsia.server.util.StaticFiles;
 
 /**
  * Serves one plugin's static assets under {@code /fuchsia/ext/<id>/}, mapping the sub-path to a

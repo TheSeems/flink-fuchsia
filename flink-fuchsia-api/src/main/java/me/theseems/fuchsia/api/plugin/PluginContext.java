@@ -1,8 +1,9 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.api.plugin;
 
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.api.FuchsiaAuthorizer;
+import me.theseems.fuchsia.api.ClusterInfo;
+import me.theseems.fuchsia.api.security.FuchsiaAuthorizer;
 import org.apache.flink.configuration.Configuration;
 
 /**
@@ -14,6 +15,6 @@ import org.apache.flink.configuration.Configuration;
 public class PluginContext {
 
     FuchsiaAuthorizer authorizer;
-    ClusterInfoDto cluster;
+    ClusterInfo cluster;
     Configuration configuration;
 }

@@ -1,11 +1,11 @@
 package me.theseems.fuchsia.server.endpoints;
 
-import me.theseems.fuchsia.server.Endpoint;
-import me.theseems.fuchsia.server.HttpResult;
-import me.theseems.fuchsia.server.IdentityDto;
-import me.theseems.fuchsia.server.Json;
-import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.server.RequestContext;
+import me.theseems.fuchsia.api.http.Endpoint;
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.api.http.Request;
+import me.theseems.fuchsia.api.http.RequestContext;
+import me.theseems.fuchsia.server.dto.IdentityDto;
+import me.theseems.fuchsia.server.util.Json;
 
 /** GET /fuchsia/me — the authenticated caller's identity. */
 public final class MeEndpoint implements Endpoint {

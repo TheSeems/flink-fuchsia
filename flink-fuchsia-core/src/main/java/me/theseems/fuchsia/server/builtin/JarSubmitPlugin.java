@@ -1,7 +1,7 @@
 package me.theseems.fuchsia.server.builtin;
 
 import java.util.List;
-import me.theseems.fuchsia.server.FuchsiaServerPlugin;
+import me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin;
 
 /**
  * Built-in "Submit Job" plugin: ships a runtime UI for uploading and running a jar. The work goes

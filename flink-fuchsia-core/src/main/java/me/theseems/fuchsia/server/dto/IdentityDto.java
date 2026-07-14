@@ -1,10 +1,10 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.server.dto;
 
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Value;
 import lombok.experimental.Accessors;
-import me.theseems.fuchsia.api.Principal;
+import me.theseems.fuchsia.api.security.Principal;
 
 @Value
 @Accessors(fluent = true)

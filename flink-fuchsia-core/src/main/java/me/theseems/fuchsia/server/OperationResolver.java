@@ -2,8 +2,10 @@ package me.theseems.fuchsia.server;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import me.theseems.fuchsia.api.FlinkOperation;
-import me.theseems.fuchsia.api.OpType;
+import me.theseems.fuchsia.api.operation.FlinkOperation;
+import me.theseems.fuchsia.api.operation.OpType;
+
+import javax.annotation.Nonnull;
 
 /** Maps a Flink REST request (method + path) onto a normalized {@link FlinkOperation}. */
 public final class OperationResolver {
@@ -36,27 +38,33 @@ public final class OperationResolver {
         Matcher m = JOB.matcher(p);
         if (m.find()) {
             String jobId = m.group(1);
-            String sub = m.group(2) == null ? "" : m.group(2);
-            OpType t;
-            if (method.equals("GET")) {
-                t = OpType.VIEW_JOB;
-            } else if ((method.equals("PATCH") || method.equals("PUT")) && sub.contains("resource-requirements")) {
-                t = OpType.RESCALE_JOB;
-            } else if (method.equals("PATCH") && sub.isEmpty()) {
-                t = OpType.CANCEL_JOB;
-            } else if (method.equals("POST") && sub.startsWith("/stop")) {
-                t = OpType.STOP_JOB;
-            } else if (method.equals("POST") && sub.startsWith("/savepoints")) {
-                t = OpType.SAVEPOINT_JOB;
-            } else {
-                t = OpType.OTHER;
-            }
+            OpType t = getOpType(method, m);
             return new FlinkOperation(t, method, p, jobId);
         }
 
         return method.equals("GET")
                 ? new FlinkOperation(OpType.OTHER, method, p, null)
                 : new FlinkOperation(OpType.ADMIN, method, p, null);
+    }
+
+    @Nonnull
+    private static OpType getOpType(String method, Matcher m) {
+        String sub = m.group(2) == null ? "" : m.group(2);
+        OpType t;
+        if (method.equals("GET")) {
+            t = OpType.VIEW_JOB;
+        } else if ((method.equals("PATCH") || method.equals("PUT")) && sub.contains("resource-requirements")) {
+            t = OpType.RESCALE_JOB;
+        } else if (method.equals("PATCH") && sub.isEmpty()) {
+            t = OpType.CANCEL_JOB;
+        } else if (method.equals("POST") && sub.startsWith("/stop")) {
+            t = OpType.STOP_JOB;
+        } else if (method.equals("POST") && sub.startsWith("/savepoints")) {
+            t = OpType.SAVEPOINT_JOB;
+        } else {
+            t = OpType.OTHER;
+        }
+        return t;
     }
 
     private static boolean isLogPath(String p) {

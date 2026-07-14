@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.api;
+package me.theseems.fuchsia.api.operation;
 
 /** Normalized class of a Flink REST request, derived from its method + path. */
 public enum OpType {

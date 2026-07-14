@@ -1,7 +1,7 @@
 package me.theseems.fuchsia.example;
 
 import java.util.List;
-import me.theseems.fuchsia.server.FuchsiaServerPlugin;
+import me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin;
 
 /**
  * Reference runtime plugin: declares an id, asset dir, and frontend module. The host serves the assets

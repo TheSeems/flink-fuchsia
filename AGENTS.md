@@ -20,8 +20,10 @@ The differentiator is RBAC: authentication, per-operation permissions, and a UI 
 ## Repository layout
 
 ```
-flink-fuchsia-api/        Dependency-free plugin API (no Flink/Netty types). Authorizer authors compile
-                    against ONLY this. Package: me.theseems.fuchsia.api
+flink-fuchsia-api/        The plugin API (authorizers + server plugins/endpoints). Plugin authors compile
+                    against ONLY this. Flink is compileOnly and surfaces only in the server-plugin
+                    types (PluginContext, ClusterInfo); no Netty. Package root: me.theseems.fuchsia.api
+                    (subpackages: http, plugin, security, operation)
 flink-fuchsia-web/        The Svelte 5 SPA (Vite). Built into a resources jar (assets under web/); keeps
   frontend/         the Node/Vite toolchain out of the Java modules. core bundles this jar.
 flink-fuchsia-core/       The gate + endpoints + built-in plugins — the token auth (server/builtin) and the
@@ -69,7 +71,7 @@ cd flink-fuchsia-web/frontend && npm run check
   `FlinkOperation` (an `OpType` + method/path/jobId), resolves the caller to a `Principal` via the
   active `FuchsiaAuthorizer`, and allows/denies. Allowed Flink-path requests are forwarded upstream;
   `/fuchsia/*` requests are answered by endpoints.
-- **Endpoints** (`server/Endpoint`, `server/endpoints/*`) are Spring-controller-style: each class
+- **Endpoints** (`api.http.Endpoint`, implementations in `server/endpoints/*`) are Spring-controller-style: each class
   declares `matches(Request)` and `handle(...)`, wired in the composition root `FuchsiaComponents`.
   They serve the SPA (`StaticAssetsEndpoint`), identity (`MeEndpoint`), cluster info, and the plugin
   manifest + plugin assets (`PluginsEndpoint`, `PluginAssetEndpoint`).
@@ -103,9 +105,9 @@ built-in token auth + Submit Job, which live in the core module). Use the existi
 
 The most common extension: wire Fuchsia to your identity system (LDAP, OIDC/JWT, session cookie, OPA).
 
-1. New Gradle module under `plugins/`; `compileOnly(project(":flink-fuchsia-api"))` — **only** the SPI, which
-   is dependency-free.
-2. Implement `me.theseems.fuchsia.api.FuchsiaAuthorizer`:
+1. New Gradle module under `plugins/`; `compileOnly(project(":flink-fuchsia-api"))` — **only** the SPI.
+   The authorizer types are dependency-free; you never need Flink on the classpath.
+2. Implement `me.theseems.fuchsia.api.security.FuchsiaAuthorizer`:
    - `Principal authenticate(Map<String,String> headers, String path)` — headers are lower-cased and
      include `cookie` / `authorization`. Validate the credential and map it to a `Principal`
      (`user`, `displayName`, `roles`, `attributes`, `anonymous`); return `Principal.ANONYMOUS` if none.
@@ -114,7 +116,7 @@ The most common extension: wire Fuchsia to your identity system (LDAP, OIDC/JWT,
      `ADMIN`, …) and the principal's roles/attributes.
    - **CONTRACT:** both run on Flink's Netty event loop — keep them **fast and non-blocking** (validate
      locally; refresh remote state in the background). Results are cached per connection.
-3. Register it: `src/main/resources/META-INF/services/me.theseems.fuchsia.api.FuchsiaAuthorizer`
+3. Register it: `src/main/resources/META-INF/services/me.theseems.fuchsia.api.security.FuchsiaAuthorizer`
    containing your fully-qualified class name.
 4. `./gradlew :plugins:your-auth:jar`, drop the jar in `lib/`. A non-fallback authorizer automatically
    takes precedence over the bundled token auth. (See `flink-fuchsia-plugin-auth-unrestricted` for the minimal shape.)
@@ -124,9 +126,9 @@ The most common extension: wire Fuchsia to your identity system (LDAP, OIDC/JWT,
 Add a whole new section/page to the dashboard **without rebuilding the SPA** — your assets ship in your
 jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
 
-1. New module; `compileOnly(project(":flink-fuchsia-core"))` (the server-plugin API) and, if your context
-   needs them, `:flink-fuchsia-api` + `flink-core`.
-2. Implement `me.theseems.fuchsia.server.FuchsiaServerPlugin`: return a unique `id()`, an `assetRoot()`
+1. New module; `compileOnly(project(":flink-fuchsia-api"))` — the server-plugin SPI lives there too.
+   Add `compileOnly(libs.flink.core)` only if you call `PluginContext.configuration()`.
+2. Implement `me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin`: return a unique `id()`, an `assetRoot()`
    classpath dir (e.g. `"web-ext/<id>"`), and `frontendModules()` (e.g. `["plugin.js"]`). The host
    serves your assets at `/fuchsia/ext/<id>/` and advertises the modules in `/fuchsia/plugins`; the SPA
    imports each at startup.
@@ -140,7 +142,7 @@ jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
    ```
    A view can be a standalone HTML page (iframe, zero build step) or — if you build against the host —
    a mounted component.
-4. Register via `META-INF/services/me.theseems.fuchsia.server.FuchsiaServerPlugin`. Build, drop in
+4. Register via `META-INF/services/me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin`. Build, drop in
    `lib/`. (Full reference: `plugins/flink-fuchsia-plugin-example`.)
 
 For dynamic server behaviour (e.g. a `/login` that issues a token), also override

@@ -1,4 +1,6 @@
-// The dependency-free Fuchsia plugin API that authorizer plugins compile against.
+// The Fuchsia plugin API that authorizer and server plugins compile against. Flink is compileOnly
+// (provided by the cluster) and only surfaces in the server-plugin types (PluginContext,
+// ClusterInfo) — authorizer-only plugins never touch it.
 plugins {
     java
 }
@@ -13,6 +15,10 @@ dependencies {
     // Lombok @Value generates the immutable DTOs; compile-time only.
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
+
+    compileOnly(libs.flink.core)
+    // Shaded Jackson annotations on wire DTOs (ClusterInfo).
+    compileOnly(libs.flink.runtime)
 }
 
 java {

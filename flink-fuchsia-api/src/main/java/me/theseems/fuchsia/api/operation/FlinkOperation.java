@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.api;
+package me.theseems.fuchsia.api.operation;
 
 import lombok.Value;
 import lombok.experimental.Accessors;

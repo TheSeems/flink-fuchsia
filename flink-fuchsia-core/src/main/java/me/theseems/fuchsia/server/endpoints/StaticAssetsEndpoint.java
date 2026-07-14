@@ -1,10 +1,10 @@
 package me.theseems.fuchsia.server.endpoints;
 
-import me.theseems.fuchsia.server.Endpoint;
-import me.theseems.fuchsia.server.HttpResult;
-import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.server.RequestContext;
-import me.theseems.fuchsia.server.StaticFiles;
+import me.theseems.fuchsia.api.http.Endpoint;
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.api.http.Request;
+import me.theseems.fuchsia.api.http.RequestContext;
+import me.theseems.fuchsia.server.util.StaticFiles;
 
 /** Serves the bundled SPA (index.html, /assets/*, favicon) with SPA fallback. */
 public final class StaticAssetsEndpoint implements Endpoint {

@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.api.http;
 
 import java.util.Map;
 import lombok.Value;

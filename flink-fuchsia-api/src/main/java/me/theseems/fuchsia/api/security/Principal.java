@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.api;
+package me.theseems.fuchsia.api.security;
 
 import java.util.List;
 import java.util.Map;

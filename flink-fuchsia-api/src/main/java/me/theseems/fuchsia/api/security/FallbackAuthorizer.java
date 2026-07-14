@@ -1,4 +1,4 @@
-package me.theseems.fuchsia.api;
+package me.theseems.fuchsia.api.security;
 
 /**
  * Marks a {@link FuchsiaAuthorizer} used only when no non-fallback authorizer exists (last resort

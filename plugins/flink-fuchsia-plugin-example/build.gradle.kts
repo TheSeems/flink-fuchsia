@@ -10,10 +10,8 @@ repositories {
 }
 
 dependencies {
-    // All provided at runtime by the fuchsia jar in lib/, so compileOnly.
-    compileOnly(project(":flink-fuchsia-core"))
-    compileOnly(project(":flink-fuchsia-api")) // FuchsiaAuthorizer, referenced by PluginContext
-    compileOnly(libs.flink.core) // Configuration, referenced by PluginContext
+    // Provided at runtime by the fuchsia jar in lib/, so compileOnly.
+    compileOnly(project(":flink-fuchsia-api"))
 }
 
 java {

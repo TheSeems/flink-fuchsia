@@ -1,4 +1,6 @@
-package me.theseems.fuchsia.server;
+package me.theseems.fuchsia.server.util;
+
+import me.theseems.fuchsia.api.http.HttpResult;
 
 import java.io.IOException;
 import java.io.InputStream;

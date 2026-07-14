@@ -1,4 +1,6 @@
-package me.theseems.fuchsia.api;
+package me.theseems.fuchsia.api.security;
+
+import me.theseems.fuchsia.api.operation.FlinkOperation;
 
 import java.util.Map;
 

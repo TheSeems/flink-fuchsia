@@ -1,20 +1,20 @@
 package me.theseems.fuchsia.server.endpoints;
 
-import me.theseems.fuchsia.server.ClusterInfoDto;
-import me.theseems.fuchsia.server.Endpoint;
-import me.theseems.fuchsia.server.HttpResult;
-import me.theseems.fuchsia.server.Json;
-import me.theseems.fuchsia.server.LeaderInfo;
-import me.theseems.fuchsia.server.Request;
-import me.theseems.fuchsia.server.RequestContext;
+import me.theseems.fuchsia.api.ClusterInfo;
+import me.theseems.fuchsia.api.http.Endpoint;
+import me.theseems.fuchsia.api.http.HttpResult;
+import me.theseems.fuchsia.api.http.Request;
+import me.theseems.fuchsia.api.http.RequestContext;
+import me.theseems.fuchsia.server.LeaderTracker;
+import me.theseems.fuchsia.server.util.Json;
 
-/** GET /fuchsia/cluster — static host identity plus live leadership read per request from {@link LeaderInfo}. */
+/** GET /fuchsia/cluster — static host identity plus live leadership read per request from {@link LeaderTracker}. */
 public final class ClusterEndpoint implements Endpoint {
 
-    private final ClusterInfoDto base;
-    private final LeaderInfo leader;
+    private final ClusterInfo base;
+    private final LeaderTracker leader;
 
-    public ClusterEndpoint(ClusterInfoDto base, LeaderInfo leader) {
+    public ClusterEndpoint(ClusterInfo base, LeaderTracker leader) {
         this.base = base;
         this.leader = leader;
     }
@@ -26,7 +26,7 @@ public final class ClusterEndpoint implements Endpoint {
 
     @Override
     public HttpResult handle(Request request, RequestContext context) {
-        return Json.ok(new ClusterInfoDto(
+        return Json.ok(new ClusterInfo(
                 base.host(), base.hostname(), base.rpcEndpoint(), base.restEndpoint(),
                 leader.leaderAddress(), leader.isLeader(), base.haMode()));
     }
