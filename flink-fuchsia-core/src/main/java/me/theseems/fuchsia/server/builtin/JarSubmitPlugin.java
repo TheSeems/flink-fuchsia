@@ -29,4 +29,9 @@ public final class JarSubmitPlugin implements FuchsiaServerPlugin {
     public List<String> frontendModules() {
         return List.of("plugin.js");
     }
+
+    @Override
+    public List<String> frontendStyles() {
+        return List.of("style.css");
+    }
 }

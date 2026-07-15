@@ -38,6 +38,15 @@ public interface FuchsiaServerPlugin {
         return List.of();
     }
 
+    /**
+     * Stylesheets the SPA links at startup, before any plugin module runs (so views never render
+     * unstyled). Same path resolution as {@link #frontendModules()}. Loaded into the host document —
+     * scope selectors under a plugin-specific class to avoid collisions.
+     */
+    default List<String> frontendStyles() {
+        return List.of();
+    }
+
     /** Dynamic endpoints (beyond static assets), e.g. a {@code /login} that issues a token. */
     default List<Endpoint> endpoints(PluginContext context) {
         return List.of();

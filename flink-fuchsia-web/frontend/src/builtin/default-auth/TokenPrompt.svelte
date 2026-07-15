@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Identity } from "$lib/types";
   import { setToken, clearToken, hasToken } from "./tokenAuth.svelte";
+  import SignOutIcon from "../../components/icons/SignOutIcon.svelte";
 
   // Rendered inside the host's user-card menu: just the relevant action (sign out for admin, token
   // entry for anonymous), no trigger/pill of its own.
@@ -25,22 +26,7 @@
 
 {#if isAdmin}
   <button class="act out" onclick={signOut}>
-    <svg viewBox="0 0 16 16" width="14" height="14"
-      ><path
-        d="M6 2.5H3.5A1.5 1.5 0 0 0 2 4v8a1.5 1.5 0 0 0 1.5 1.5H6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.4"
-        stroke-linecap="round"
-      /><path
-        d="M9.5 11l3-3-3-3M12 8H6"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.4"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      /></svg
-    >
+    <SignOutIcon size={14} />
     Sign out
   </button>
 {:else}
@@ -111,9 +97,6 @@
   .act.out:hover {
     background: var(--danger-soft);
     color: var(--danger);
-  }
-  .act.out svg {
-    fill: none;
   }
   .err-msg {
     margin-top: 9px;

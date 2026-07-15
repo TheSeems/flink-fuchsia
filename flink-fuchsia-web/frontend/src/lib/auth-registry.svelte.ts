@@ -5,6 +5,18 @@ import type { AuthProvider } from "./auth-provider";
 import { defaultAuthProvider } from "./auth-provider";
 import type { PluginView } from "./plugin-view";
 
+/**
+ * A static, non-interactive label shown in place of the sidebar identity chip — for authorizers where
+ * per-user identity is meaningless. `hint` is shown on hover. `tone` becomes a `tone-<name>` class on
+ * the badge: `danger` is host-styled red to flag a risky mode (e.g. unrestricted access); plugins may
+ * pass a custom tone and style `.id-badge.tone-<name>` from their own stylesheet.
+ */
+export interface IdentityBadgeSpec {
+  label: string;
+  hint?: string;
+  tone?: "neutral" | "danger" | (string & {});
+}
+
 export interface AuthPlugin {
   id: string;
   provider: AuthProvider;
@@ -12,6 +24,8 @@ export interface AuthPlugin {
   control?: PluginView;
   /** Marks the built-in fallback; any non-default plugin wins. */
   isDefault?: boolean;
+  /** Replaces the sidebar identity chip with a host-rendered badge (see {@link IdentityBadgeSpec}). */
+  identityBadge?: IdentityBadgeSpec;
 }
 
 const registry = $state<AuthPlugin[]>([]);

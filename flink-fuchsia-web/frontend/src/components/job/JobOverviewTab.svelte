@@ -9,6 +9,8 @@
   import TaskBadge from "../common/TaskBadge.svelte";
   import Button from "../../lib/ui/Button.svelte";
   import MetricStrip from "../../lib/ui/MetricStrip.svelte";
+  import RescaleIcon from "../icons/RescaleIcon.svelte";
+  import CloseIcon from "../icons/CloseIcon.svelte";
 
   let {
     job,
@@ -116,23 +118,12 @@
       <div class="insp-actions">
         {#if can(identity, "rescale") && canRescale}
           <Button size="sm" onclick={() => onRescale(selectedVertex)} title="Rescale this operator">
-            <svg viewBox="0 0 16 16" width="13" height="13"
-              ><path
-                d="M2 6V2h4M14 10v4h-4M2.5 2.5 7 7M13.5 13.5 9 9"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              /></svg
-            >
+            <RescaleIcon size={13} />
             Rescale
           </Button>
         {/if}
         <button class="insp-close" onclick={() => select(null)} title="Close" aria-label="Close inspector">
-          <svg viewBox="0 0 14 14" width="13" height="13"
-            ><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" /></svg
-          >
+          <CloseIcon size={13} />
         </button>
       </div>
     </div>

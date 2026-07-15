@@ -57,6 +57,7 @@ public final class FuchsiaComponents {
 
         PluginContext pluginContext = new PluginContext(authorizer, clusterInfo, configuration);
         List<String> frontendModules = new ArrayList<>();
+        List<String> frontendStyles = new ArrayList<>();
         List<PluginInfo> pluginInfos = new ArrayList<>();
 
         ServiceLoader<FuchsiaServerPlugin> serverPlugins = ServiceLoader.load(
@@ -75,6 +76,9 @@ public final class FuchsiaComponents {
             plugin.frontendModules().stream()
                 .map(module -> module.startsWith("/") ? module : base + module)
                 .forEach(frontendModules::add);
+            plugin.frontendStyles().stream()
+                .map(style -> style.startsWith("/") ? style : base + style)
+                .forEach(frontendStyles::add);
 
             pluginInfos.add(new PluginInfo(
                 plugin.id(),
@@ -82,11 +86,12 @@ public final class FuchsiaComponents {
                 !plugin.frontendModules().isEmpty()
             ));
 
-            LOG.info("Plugin: {} [{}]{} ui-modules={}", plugin.name(), plugin.id(),
-                assetRoot != null ? " assets=" + assetRoot : "", plugin.frontendModules().size());
+            LOG.info("Plugin: {} [{}]{} ui-modules={} styles={}", plugin.name(), plugin.id(),
+                assetRoot != null ? " assets=" + assetRoot : "", plugin.frontendModules().size(),
+                plugin.frontendStyles().size());
         }
 
-        endpoints.add(new PluginsEndpoint(authorizer.name(), pluginInfos, frontendModules));
+        endpoints.add(new PluginsEndpoint(authorizer.name(), pluginInfos, frontendModules, frontendStyles));
         endpoints.add(new StaticAssetsEndpoint());
 
         return new FuchsiaComponents(authorizer, new FuchsiaApi(endpoints), new AccessGate(authorizer));

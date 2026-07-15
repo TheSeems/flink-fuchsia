@@ -1,13 +1,14 @@
 # Gradle version catalog. Referenced in build scripts as `libs.<name>` (e.g. libs.flink.runtime).
 [versions]
 # Fuchsia itself — the in-dev version shared by every released module (api, core, web, plugins)
-fuchsia = "0.2.1-SNAPSHOT"
+fuchsia = "0.2.2-SNAPSHOT"
 flink = "1.20.5"
 lombok = "1.18.34"
-slf4j = "1.7.36"
 
 [libraries]
 flink-runtime = { module = "org.apache.flink:flink-runtime", version.ref = "flink" }
 flink-core = { module = "org.apache.flink:flink-core", version.ref = "flink" }
 lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
-slf4j-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+
+# For example jobs
+flink-streaming = { module = "org.apache.flink:flink-streaming-java", version.ref = "flink" }

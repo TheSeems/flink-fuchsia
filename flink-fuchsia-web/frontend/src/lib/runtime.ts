@@ -31,11 +31,30 @@ export function exposeRuntime(): void {
 
 interface Manifest {
   modules?: string[];
+  styles?: string[];
+}
+
+/** Insert a stylesheet link (deduped by href), resolving when loaded so modules never render unstyled. */
+function loadStyle(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    const href = new URL(url, location.origin).href;
+    if (document.querySelector(`link[rel="stylesheet"][href="${href}"]`)) return resolve();
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.onload = () => resolve();
+    link.onerror = () => {
+      console.error(`[fuchsia] failed to load plugin stylesheet ${url}`);
+      resolve(); // a broken stylesheet must not block the plugin's module
+    };
+    document.head.append(link);
+  });
 }
 
 /**
- * Fetch the plugin manifest and import each module (each self-registers). Failures are isolated per
- * module and never block the app; safe to call after mount (registries are reactive).
+ * Fetch the plugin manifest, link declared stylesheets, then import each module (each self-registers).
+ * Failures are isolated per style/module and never block the app; safe to call after mount
+ * (registries are reactive).
  */
 export async function loadServerPlugins(): Promise<void> {
   let manifest: Manifest;
@@ -46,6 +65,7 @@ export async function loadServerPlugins(): Promise<void> {
   } catch {
     return; // no manifest endpoint / offline — nothing to load
   }
+  await Promise.all((manifest.styles ?? []).map(loadStyle));
   await Promise.all(
     (manifest.modules ?? []).map(async (url) => {
       try {

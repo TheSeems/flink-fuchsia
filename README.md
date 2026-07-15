@@ -78,6 +78,7 @@ flowchart TD
 | `flink-fuchsia-core`                             | The gate, endpoints, and built-in plugins (token auth + **Submit Job** UI) — the deployable jar (bundles the SPA). |
 | `plugins/flink-fuchsia-plugin-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth).                                                   |
 | `examples/flink-fuchsia-plugin-example`          | Reference runtime-loaded UI plugin (not released).                                                             |
+| `examples/complex-topology-job`                  | Demo Flink job (~33 vertices, CPU hotspot) to exercise the DAG visualizer (not released).                      |
 
 ## Writing plugins
 

@@ -2,6 +2,7 @@
   import { settings } from "../../lib/settings.svelte";
   import type { JobSummary } from "$lib/types";
   import JobList from "./JobList.svelte";
+  import PanelExpandIcon from "../icons/PanelExpandIcon.svelte";
 
   let { jobs, selectedId, onselect }: { jobs: JobSummary[]; selectedId: string | null; onselect: (id: string) => void } = $props();
 
@@ -39,18 +40,7 @@
   ></div>
 {:else}
   <button class="rail-reopen" onclick={() => (collapsed = false)} title="Show jobs">
-    <svg viewBox="0 0 16 16" width="15" height="15"
-      ><rect x="1.5" y="2" width="5" height="12" rx="1.2" /><rect
-        x="8.5"
-        y="2"
-        width="6"
-        height="12"
-        rx="1.2"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.3"
-      /></svg
-    >
+    <PanelExpandIcon size={15} />
   </button>
 {/if}
 

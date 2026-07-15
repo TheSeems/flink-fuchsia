@@ -1,0 +1,60 @@
+/* "Submit Job" plugin styles — declared via frontendStyles(), linked by the host before plugin.js
+   runs. Built on the host's design tokens (var(--ink), var(--accent), …) to look native. */
+.fjs { flex: 1; overflow-y: auto; padding: 26px 30px 44px; color: var(--ink); font-size: 13.5px; }
+.fjs-title { font-family: var(--display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 5px; color: var(--ink); }
+.fjs-sub { margin: 0 0 20px; color: var(--ink-3); font-size: 13px; }
+.fjs-eyebrow { font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin-top: 8px; }
+
+.fjs-banner { border-radius: var(--radius-sm); padding: 11px 14px; margin-bottom: 18px; font-size: 13px; }
+.fjs-banner.ok { background: var(--ok-soft); color: var(--ok); }
+.fjs-banner.err { background: var(--danger-soft); color: var(--danger); }
+.fjs-banner a { color: inherit; font-weight: 600; }
+
+/* Hero: the drop-zone wears the DAG's dot-grid. */
+.fjs-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 122px; padding: 22px 24px; text-align: center; cursor: pointer; border: 1.5px dashed var(--line-strong); border-radius: var(--radius); background-color: var(--surface); background-image: radial-gradient(var(--grid-dot) 1.5px, transparent 1.5px); background-size: 14px 14px; background-position: center; transition: border-color .14s ease, background-color .14s ease; }
+.fjs-drop:hover, .fjs-drop:focus-visible { border-color: var(--accent); outline: none; }
+.fjs-drop.drag { border-color: var(--accent); border-style: solid; background-color: var(--accent-soft); background-image: radial-gradient(var(--accent-line) 1.5px, transparent 1.5px); }
+.fjs-drop.has { border-style: solid; border-color: var(--accent-line); }
+.fjs-drop > svg { color: var(--ink-3); transition: color .14s ease; }
+.fjs-drop:hover > svg, .fjs-drop.has > svg { color: var(--accent); }
+.fjs-drop-body { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.fjs-drop-title { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--ink); }
+.fjs-drop-hint { font-size: 12.5px; color: var(--ink-3); }
+.fjs-drop-file { font-size: 13px; color: var(--ink); word-break: break-all; }
+.fjs-drop-acts { display: flex; gap: 8px; margin-top: 4px; }
+
+.fjs-secrow { display: flex; align-items: center; justify-content: space-between; margin: 26px 2px 10px; }
+
+/* Jars: the host Table idiom — sunken header, mono uppercase labels, hairline rows, hover tint. */
+.fjs-panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-card); overflow: hidden; }
+.fjs-thead { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: var(--sunken); border-bottom: 1px solid var(--line); }
+.fjs-row { display: flex; align-items: center; gap: 14px; padding: 12px 16px; }
+.fjs-jar + .fjs-jar { border-top: 1px solid var(--line); }
+.fjs-row:hover { background: var(--sunken); }
+.fjs-c-name { flex: 1; min-width: 0; }
+.fjs-c-when { width: 170px; flex: none; }
+.fjs-c-act { width: 168px; flex: none; display: flex; gap: 8px; justify-content: flex-end; }
+.fjs-name { font-family: var(--mono); font-size: 12.5px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fjs-when { font-family: var(--mono); font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fjs-empty { padding: 22px 16px; color: var(--ink-3); font-size: 13px; text-align: center; }
+
+/* Run config: a sunken sub-panel, fields labelled with eyebrows. */
+.fjs-form { padding: 20px; background: var(--sunken); border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+.fjs-frow { display: flex; gap: 16px; }
+.fjs-field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.fjs-field.narrow { flex: none; width: 180px; }
+.fjs-input { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 13px; line-height: 1.4; width: 100%; box-sizing: border-box; }
+.fjs-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+/* Drop the number spinner — it reads as clutter next to the other fields. */
+.fjs-input[type="number"] { -moz-appearance: textfield; }
+.fjs-input[type="number"]::-webkit-outer-spin-button, .fjs-input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.fjs-actions { display: flex; justify-content: flex-end; }
+
+.fjs-btn { font-family: var(--body); border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); border-radius: var(--radius-sm); padding: 6px 13px; font-size: 12.5px; cursor: pointer; white-space: nowrap; transition: border-color .12s ease, color .12s ease, background-color .12s ease; }
+.fjs-btn:hover:not(:disabled) { border-color: var(--accent-line); color: var(--accent); }
+.fjs-btn:disabled { opacity: .5; cursor: default; }
+.fjs-btn.primary, .fjs-btn.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.fjs-btn.primary:hover:not(:disabled) { filter: brightness(1.06); }
+.fjs-btn.ghost { border-color: transparent; background: transparent; color: var(--ink-3); }
+.fjs-btn.ghost:hover:not(:disabled) { color: var(--accent); background: var(--sunken); }
+.fjs-btn.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }

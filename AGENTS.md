@@ -33,6 +33,8 @@ plugins/
   flink-fuchsia-plugin-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
 examples/
   flink-fuchsia-plugin-example/            Reference runtime-loaded UI plugin, no SPA rebuild. Never released.
+  complex-topology-job/                    Demo Flink job (~33 vertices, CPU hotspot) to exercise the DAG
+                                           visualizer's busy/backpressure coloring. Submit via bin/flink run.
 ```
 
 Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `0.1.1-SNAPSHOT`.
@@ -132,7 +134,9 @@ jar and are loaded at runtime. Mirrors Jenkins' `/plugin/<name>/` model.
 2. Implement `me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin`: return a unique `id()`, an `assetRoot()`
    classpath dir (e.g. `"web-ext/<id>"`), and `frontendModules()` (e.g. `["plugin.js"]`). The host
    serves your assets at `/fuchsia/ext/<id>/` and advertises the modules in `/fuchsia/plugins`; the SPA
-   imports each at startup.
+   imports each at startup. Optional `frontendStyles()` (e.g. `["style.css"]`) are linked into the host
+   document *before* your modules run — scope selectors under a plugin-specific class; the host's CSS
+   custom properties (design tokens) are usable but not yet a frozen contract.
 3. Ship the assets under `src/main/resources/web-ext/<id>/`. The entry module registers a view via the
    global API — see `examples/flink-fuchsia-plugin-example/.../plugin.js`:
    ```js
