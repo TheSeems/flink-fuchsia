@@ -1,0 +1,13 @@
+<script lang="ts">
+  let { size = 16 }: { size?: number } = $props();
+</script>
+
+<svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
+  <path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+
+<style>
+  svg {
+    fill: currentColor;
+  }
+</style>

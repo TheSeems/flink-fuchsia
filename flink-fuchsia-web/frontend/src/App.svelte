@@ -17,6 +17,7 @@
   import JobManagerView from "./components/views/JobManagerView.svelte";
   import LogsView from "./components/views/LogsView.svelte";
   import PluginsView from "./components/views/PluginsView.svelte";
+  import SubmitJobView from "./components/views/SubmitJobView.svelte";
 
   let current = $state<Identity | null>(null);
   // Initial view from the URL hash so deep links land in the right place.
@@ -170,6 +171,8 @@
           {:else}
             <LogsView identity={current} />
           {/if}
+        {:else if section === "submit"}
+          <SubmitJobView identity={current} onopen={openJob} />
         {:else if section === "plugins"}
           <PluginsView identity={current} />
         {:else if activePlugin?.view && !isLinkView(activePlugin.view)}

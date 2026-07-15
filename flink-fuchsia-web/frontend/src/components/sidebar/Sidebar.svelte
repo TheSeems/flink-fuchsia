@@ -3,13 +3,14 @@
   import type { ClusterOverview, Identity } from "$lib/types";
   import { activeLogsProvider } from "../../lib/plugins.svelte";
   import { isLinkView } from "$lib/plugin-view";
+  import { can } from "$lib/auth";
   import NavIcon from "./NavIcon.svelte";
   import MenuFoldIcon from "../icons/MenuFoldIcon.svelte";
   import MenuUnfoldIcon from "../icons/MenuUnfoldIcon.svelte";
   import SidebarAccount from "./SidebarAccount.svelte";
 
   // Mirrors Flink's dashboard sections so operators navigate by muscle memory.
-  export type Section = "overview" | "jobs" | "taskmanagers" | "jobmanager" | "logs";
+  export type Section = "overview" | "jobs" | "taskmanagers" | "jobmanager" | "logs" | "submit";
 
   // `external` marks a launcher (LinkView): opens a URL in a new tab, shown with ↗.
   export type PluginNav = { id: string; label: string; icon?: string; external?: boolean };
@@ -37,6 +38,8 @@
   type NavItem = { id: string; label: string; icon: string; badge?: () => number; external?: boolean };
   // A logs provider overrides the Logs entry's label/icon; a LinkView one makes it a launcher (↗).
   const logsProvider = $derived(activeLogsProvider());
+  // Submit Job only shows for callers who can actually submit; the gate enforces regardless.
+  const canSubmit = $derived(can(current, "submit"));
   const builtins = $derived<NavItem[]>([
     { id: "overview", label: "Overview", icon: "grid" },
     { id: "jobs", label: "Jobs", icon: "flow", badge: () => runningJobs },
@@ -48,6 +51,7 @@
       icon: logsProvider?.icon ?? "logs",
       external: logsProvider != null && isLinkView(logsProvider.view),
     },
+    ...(canSubmit ? [{ id: "submit", label: "Submit Job", icon: "upload" }] : []),
     { id: "plugins", label: "Plugins", icon: "plugin" },
   ]);
   const items = $derived<NavItem[]>([

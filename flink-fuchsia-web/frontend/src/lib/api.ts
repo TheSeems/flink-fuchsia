@@ -14,8 +14,11 @@ import {
 } from "./api/jobs";
 import { logSources, logFiles, logContent } from "./api/logs";
 import { action, jobRescalable } from "./api/actions";
+import { jars, uploadJar, runJar, deleteJar } from "./api/jars";
 
 export type { ActionResult } from "./api/actions";
+export { JarApiError } from "./api/jars";
+export type { RunJarOptions } from "./api/jars";
 
 export const api = {
   me,
@@ -38,4 +41,8 @@ export const api = {
   logContent,
   action,
   jobRescalable,
+  jars,
+  uploadJar,
+  runJar,
+  deleteJar,
 };

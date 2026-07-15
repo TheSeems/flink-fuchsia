@@ -14,6 +14,7 @@ export function denyReason(perm: Permission): string {
     stop: "stop jobs with a savepoint",
     savepoint: "trigger savepoints",
     rescale: "rescale jobs",
+    submit: "submit jobs",
     admin: "perform admin actions",
   };
   return `You don't have permission to ${labels[perm]}.`;

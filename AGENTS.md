@@ -26,8 +26,8 @@ flink-fuchsia-api/        The plugin API (authorizers + server plugins/endpoints
                     (subpackages: http, plugin, security, operation)
 flink-fuchsia-web/        The Svelte 5 SPA (Vite). Built into a resources jar (assets under web/); keeps
   frontend/         the Node/Vite toolchain out of the Java modules. core bundles this jar.
-flink-fuchsia-core/       The gate + endpoints + built-in plugins — the token auth (server/builtin) and the
-                    "Submit Job" UI — the deployable UI jar (bundles the SPA). Package: me.theseems.fuchsia.{bootstrap,server}
+flink-fuchsia-core/       The gate + endpoints + the built-in token auth (server/builtin) — the deployable
+                    UI jar (bundles the SPA). Package: me.theseems.fuchsia.{bootstrap,server}
                     The default-auth UI lives at flink-fuchsia-web/frontend/src/builtin/default-auth.
 plugins/
   flink-fuchsia-plugin-auth-unrestricted/  Standalone authorizer granting full access — drop in lib/ to bypass auth.
@@ -100,8 +100,8 @@ cd flink-fuchsia-web/frontend && npm run check
 ## Writing a plugin
 
 Fuchsia has **three independent extension seams**. Pick the one(s) you need; a single jar can use
-several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the exceptions are the
-built-in token auth + Submit Job, which live in the core module). Use the existing modules as templates:
+several. All plugin jars are dropped into Flink's `lib/` next to the Fuchsia jar (the exception is the
+built-in token auth, which lives in the core module). Use the existing modules as templates:
 `examples/flink-fuchsia-plugin-example` (UI), `plugins/flink-fuchsia-plugin-auth-unrestricted` (auth).
 
 ### Seam 1 — Authorization (`FuchsiaAuthorizer`)

@@ -4,7 +4,7 @@
 export type JobStatus = "RUNNING" | "FINISHED" | "FAILED" | "CANCELED" | "RESTARTING" | "SUSPENDED" | "CREATED";
 
 /** A single action the current user may or may not be allowed to perform (matches the backend SPI). */
-export type Permission = "view" | "logs" | "cancel" | "stop" | "savepoint" | "rescale" | "admin";
+export type Permission = "view" | "logs" | "cancel" | "stop" | "savepoint" | "rescale" | "submit" | "admin";
 
 /** Who the request is acting as, and what they're allowed to do (permissions are cluster-global). */
 export interface Identity {
@@ -12,6 +12,15 @@ export interface Identity {
   displayName: string;
   roles: string[];
   permissions: Permission[];
+}
+
+/** An uploaded program jar, from Flink's /jars listing. */
+export interface UploadedJar {
+  id: string;
+  name: string;
+  uploaded: number;
+  /** Sole manifest entry class, when the jar declares exactly one. */
+  entryClass: string | null;
 }
 
 export interface ClusterOverview {
