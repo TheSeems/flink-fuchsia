@@ -1,7 +1,7 @@
 # CLAUDE.md
 
-Project guidance for Claude Code. The full architecture, commands, conventions, and the
-plugin-authoring guide live in **@AGENTS.md** — read that first; it is the single source of truth.
+Project guidance for Claude Code. The architecture, commands and conventions live in **@AGENTS.md** —
+read that first; it is the single source of truth. Plugin authoring: **docs/plugins.md**.
 
 ## Quick reference
 
