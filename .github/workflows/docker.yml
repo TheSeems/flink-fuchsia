@@ -1,11 +1,18 @@
 name: Images
 
-# Builds both images under docker/ and pushes them to GHCR: on a version tag (stamped with it), or
-# manually (as `edge`). Tag-driven rather than release-driven: a release created by CI's GITHUB_TOKEN
-# does not trigger further workflows.
+# Builds both images under docker/ and pushes them to GHCR. Called by the release workflow (stamped
+# with the tag), or run manually (as `edge`).
 on:
-  push:
-    tags: ["v*"]
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: true
+    outputs:
+      version:
+        value: ${{ jobs.images.outputs.version }}
+      tags:
+        value: ${{ jobs.images.outputs.tags }}
   workflow_dispatch:
     inputs:
       publish:
@@ -18,7 +25,7 @@ permissions:
   packages: write
 
 env:
-  PUBLISH: ${{ github.ref_type == 'tag' || inputs.publish }}
+  PUBLISH: ${{ inputs.publish }}
   RELEASE_TAG: ${{ (github.ref_type == 'tag' && github.ref_name) || '' }}
   FLINK_VERSION: "1.20.5"
   # Builds of this Flink line own the unqualified tags (`latest`, `0.2.2`).
@@ -29,6 +36,9 @@ env:
 jobs:
   images:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.tags.outputs.version }}
+      tags: ${{ steps.tags.outputs.tags }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +52,7 @@ jobs:
       # <version>-flink<x.y.z> is immutable; everything else floats. Unreleased builds are `edge`
       # and never touch the `latest*` tags.
       - name: Resolve tags
+        id: tags
         run: |
           line="${FLINK_VERSION%.*}"
           version="${RELEASE_TAG#v}"
@@ -54,8 +65,10 @@ jobs:
             tags+=("edge-flink$FLINK_VERSION" "edge-flink$line")
             [ "$line" = "$DEFAULT_FLINK_LINE" ] && tags+=(edge)
           fi
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "TAGS=${tags[*]}" >> "$GITHUB_ENV"
+          for f in "$GITHUB_ENV" "$GITHUB_OUTPUT"; do
+            echo "VERSION=$version" >> "$f"
+            echo "TAGS=${tags[*]}" >> "$f"
+          done
           echo "Tagging: ${tags[*]}"
 
       # Plain docker build, not buildx: the demo image builds FROM the one above, and buildx's

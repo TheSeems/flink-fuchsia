@@ -1,16 +1,17 @@
 name: Release
 
-# On a version tag (e.g. v1.2.0), build the jars and publish a GitHub Release with them attached.
+# On a version tag (e.g. v1.2.0): build the jars, build and push the images, then publish a GitHub
+# Release with the jars attached and the image tags in the notes. If either build fails, no release.
 on:
   push:
     tags:
       - "v*"
 
 permissions:
-  contents: write # create the release and upload assets
+  contents: read
 
 jobs:
-  release:
+  jars:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,14 +36,60 @@ jobs:
           chmod +x ./gradlew
           ./gradlew jar --no-daemon -PreleaseVersion="${GITHUB_REF_NAME#v}"
 
+      # The deployable UI jar (bundles the SPA + built-in token auth + Submit Job) plus the one
+      # standalone drop-in plugin. The example plugin is a reference impl — not shipped.
+      - name: Collect assets
+        run: |
+          mkdir dist
+          cp flink-fuchsia-core/build/libs/*.jar \
+             plugins/flink-fuchsia-plugin-auth-unrestricted/build/libs/*.jar dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-jars
+          path: dist/*.jar
+          if-no-files-found: error
+
+  images:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker.yml
+    with:
+      publish: true
+
+  release:
+    needs: [jars, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-jars
+          path: jars
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ needs.images.outputs.tags }}
         run: |
-          # The deployable UI jar (bundles the SPA + built-in token auth + Submit Job) plus the one
-          # standalone drop-in plugin. The example plugin is a reference impl — not shipped.
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
+            -f tag_name="$GITHUB_REF_NAME" --jq .body > notes.md
+          {
+            echo
+            echo "## Container images"
+            echo
+            echo '```bash'
+            echo "docker run --rm -p 8081:8081 ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/flink-fuchsia-demo:${GITHUB_REF_NAME#v}"
+            echo '```'
+            echo
+            for image in flink-fuchsia flink-fuchsia-demo; do
+              echo "[\`$image\`](https://github.com/$GITHUB_REPOSITORY/pkgs/container/$image) — tags: $(echo "$TAGS" | sed 's/[^ ][^ ]*/`&`/g; s/ /, /g')"
+              echo
+            done
+          } >> notes.md
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \
-            --generate-notes \
-            flink-fuchsia-core/build/libs/*.jar \
-            plugins/flink-fuchsia-plugin-auth-unrestricted/build/libs/*.jar
+            --notes-file notes.md \
+            jars/*.jar
