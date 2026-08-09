@@ -35,6 +35,9 @@ examples/
   flink-fuchsia-plugin-example/            Reference runtime-loaded UI plugin, no SPA rebuild. Never released.
   complex-topology-job/                    Demo Flink job (~33 vertices, CPU hotspot) to exercise the DAG
                                            visualizer's busy/backpressure coloring. Submit via bin/flink run.
+docker/                                    Images, built with the repo root as context.
+  flink-fuchsia/                           Official flink image + the Fuchsia jar in lib/; stock entrypoint.
+  demo/                                    FROM the above + demo job + entrypoint.sh (JM+TM in one container).
 ```
 
 Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `0.1.1-SNAPSHOT`.

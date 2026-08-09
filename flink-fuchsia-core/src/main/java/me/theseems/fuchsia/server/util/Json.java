@@ -1,6 +1,7 @@
 package me.theseems.fuchsia.server.util;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 
 import me.theseems.fuchsia.api.http.HttpResult;
 import me.theseems.fuchsia.server.dto.ErrorBody;
@@ -26,7 +27,7 @@ public final class Json {
     }
 
     public static HttpResult error(int status, String reason) {
-        return HttpResult.of(status, "application/json", bytes(new ErrorBody(status, reason)));
+        return HttpResult.of(status, "application/json", bytes(new ErrorBody(Collections.singletonList(reason))));
     }
 
     private static byte[] bytes(Object value) {

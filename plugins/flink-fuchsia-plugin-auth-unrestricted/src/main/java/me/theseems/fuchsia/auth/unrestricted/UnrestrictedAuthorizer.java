@@ -8,8 +8,9 @@ import me.theseems.fuchsia.api.security.FuchsiaAuthorizer;
 import me.theseems.fuchsia.api.security.Principal;
 
 /**
- * Allows every request as a single admin identity — no token, no login. For trusted/single-tenant or
- * dev use. Being non-fallback, it takes precedence over the bundled token default. NOT for production.
+ * Allows every request as a single admin identity — no token, no login.
+ * For trusted/single-tenant or dev use.
+ * Takes precedence over the bundled token default. NOT for production.
  */
 public final class UnrestrictedAuthorizer implements FuchsiaAuthorizer {
 

@@ -1,6 +1,7 @@
-# Fuchsia
+# Flink Fuchsia
 
 [![Build](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml)
+
 [![Frontend](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml)
 
 A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
@@ -35,6 +36,26 @@ that respects per-user permissions, and **forwards allowed traffic to Flink's ow
 
 The job graph shades each operator by live load — green flow when healthy, reddening as it gets busy,
 graying under backpressure — and ships in both light and dark themes.
+
+## Try it
+
+One container with a Flink session cluster, the Fuchsia dashboard, and a demo job already running:
+
+```bash
+docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia-demo
+```
+
+Open <http://localhost:8081>. Add `-e FUCHSIA_AUTH=token` to see the authorization gate instead of
+the wide-open demo default (anonymous read-only, admin token printed at startup).
+
+For a real cluster there's `ghcr.io/theseems/flink-fuchsia:1.20` — the official `flink` image with
+Fuchsia already in `lib/`, same entrypoint and commands:
+
+```bash
+docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia:1.20 jobmanager
+```
+
+Both are built from [`docker/`](docker/README.md).
 
 ## Quick start
 
@@ -79,6 +100,8 @@ flowchart TD
 | `plugins/flink-fuchsia-plugin-auth-unrestricted` | Standalone authorizer that grants full access (bypass auth).                                                   |
 | `examples/flink-fuchsia-plugin-example`          | Reference runtime-loaded UI plugin (not released).                                                             |
 | `examples/complex-topology-job`                  | Demo Flink job (~33 vertices, CPU hotspot) to exercise the DAG visualizer (not released).                      |
+| `docker/flink-fuchsia`                           | Image: the official `flink` image with Fuchsia in `lib/` (drop-in replacement).                                 |
+| `docker/demo`                                    | Image: that one plus a one-container cluster and an auto-submitted demo job.                                    |
 
 ## Writing plugins
 

@@ -5,11 +5,16 @@ import type { Identity } from "../types";
 // ok, or denied (403 → RBAC), or failed (with the server's reason).
 export type ActionResult = { ok: boolean; denied: boolean; message: string };
 
+/** The gate denies with Flink's `{ errors: [...] }` shape. */
+async function denialReason(res: Response): Promise<string> {
+  const body = await res.json().catch(() => ({}) as { errors?: string[] });
+  return body.errors?.join("; ") || "Not permitted";
+}
+
 /** `verb` names the action for ok/error messages. */
 async function actionResult(verb: string, res: Response): Promise<ActionResult> {
   if (res.status === 403) {
-    const body = await res.json().catch(() => ({}) as { error?: string });
-    return { ok: false, denied: true, message: body.error || "Not permitted" };
+    return { ok: false, denied: true, message: await denialReason(res) };
   }
   if (res.ok) {
     return { ok: true, denied: false, message: `${verb[0].toUpperCase()}${verb.slice(1)} requested` };
@@ -38,8 +43,7 @@ async function rescaleJob(user: string | undefined, jobId: string, parallelism: 
   const endpoint = `/jobs/${jobId}/resource-requirements`;
   const current = await fetch(endpoint, { headers: headers(user) });
   if (current.status === 403) {
-    const body = await current.json().catch(() => ({}) as { error?: string });
-    return { ok: false, denied: true, message: body.error || "Not permitted" };
+    return { ok: false, denied: true, message: await denialReason(current) };
   }
   if (!current.ok) {
     const detail = await current.text().catch(() => "");

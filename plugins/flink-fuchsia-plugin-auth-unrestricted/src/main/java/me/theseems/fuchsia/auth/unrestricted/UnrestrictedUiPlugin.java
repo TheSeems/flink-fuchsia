@@ -1,12 +1,12 @@
 package me.theseems.fuchsia.auth.unrestricted;
 
 import java.util.List;
+
 import me.theseems.fuchsia.api.plugin.FuchsiaServerPlugin;
 
 /**
- * UI companion to {@link UnrestrictedAuthorizer}: ships a module that replaces the SPA's account chip
- * with an "Unrestricted access" badge — there is no per-user identity, and the default token prompt
- * would be misleading (the server ignores credentials entirely).
+ * UI companion to {@link UnrestrictedAuthorizer}:
+ * ships a module that replaces the SPA's account chip
  */
 public final class UnrestrictedUiPlugin implements FuchsiaServerPlugin {
 
