@@ -27,8 +27,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-buildx-action@v3
-
       - if: env.PUBLISH == 'true'
         uses: docker/login-action@v3
         with:
@@ -36,38 +34,20 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Loaded into the local daemon so the demo image can build FROM it. arm64 would need a
-      # native runner (ubuntu-24.04-arm) + a manifest merge; under QEMU the Gradle build crawls.
+      # Plain docker build, not buildx: the demo image builds FROM the one above, and buildx's
+      # container driver can't see images in the local daemon.
       - name: Build flink-fuchsia
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/flink-fuchsia/Dockerfile
-          build-args: |
-            FLINK_VERSION=${{ env.FLINK_VERSION }}
-            FLINK_IMAGE=flink:${{ env.FLINK_VERSION }}-scala_2.12-java17
-          platforms: linux/amd64
-          load: true
-          tags: |
-            ${{ env.BASE_IMAGE }}:${{ env.FLINK_LINE }}
-            ${{ env.BASE_IMAGE }}:${{ env.FLINK_VERSION }}
-          cache-from: type=gha,scope=flink-fuchsia
-          cache-to: type=gha,mode=max,scope=flink-fuchsia
+        run: |
+          docker build -f docker/flink-fuchsia/Dockerfile \
+            --build-arg "FLINK_VERSION=${FLINK_VERSION}" \
+            --build-arg "FLINK_IMAGE=flink:${FLINK_VERSION}-scala_2.12-java17" \
+            -t "${BASE_IMAGE}:${FLINK_LINE}" -t "${BASE_IMAGE}:${FLINK_VERSION}" .
 
       - name: Build demo
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/demo/Dockerfile
-          build-args: |
-            BASE_IMAGE=${{ env.BASE_IMAGE }}:${{ env.FLINK_LINE }}
-          platforms: linux/amd64
-          load: true
-          tags: |
-            ${{ env.DEMO_IMAGE }}:latest
-            ${{ env.DEMO_IMAGE }}:${{ env.FLINK_LINE }}
-          cache-from: type=gha,scope=demo
-          cache-to: type=gha,mode=max,scope=demo
+        run: |
+          docker build -f docker/demo/Dockerfile \
+            --build-arg "BASE_IMAGE=${BASE_IMAGE}:${FLINK_LINE}" \
+            -t "${DEMO_IMAGE}:latest" -t "${DEMO_IMAGE}:${FLINK_LINE}" .
 
       - name: Smoke test the demo image
         run: |
