@@ -1,7 +1,8 @@
 name: Build
 
-# Builds the deployable jars. Runs when the Java/Gradle side changes. Node is still set up because the
-# core fat jar bundles the Svelte SPA, so `./gradlew jar` drives :flink-fuchsia-web's Vite build.
+# Builds the deployable jars. Node is still set up because the core fat jar bundles the Svelte SPA,
+# so `./gradlew jar` drives :flink-fuchsia-web's Vite build. Pushes are path-filtered; pull requests
+# are not, because this is a required check — a filtered-out PR would wait on it forever.
 on:
   push:
     branches: [main]
@@ -17,17 +18,6 @@ on:
       - "examples/**"
       - ".github/workflows/ci.yml"
   pull_request:
-    paths:
-      - "**/*.gradle.kts"
-      - "gradle/**"
-      - "gradlew"
-      - "gradlew.bat"
-      - "gradle.properties"
-      - "flink-fuchsia-core/**"
-      - "flink-fuchsia-api/**"
-      - "plugins/**"
-      - "examples/**"
-      - ".github/workflows/ci.yml"
 
 permissions:
   contents: read

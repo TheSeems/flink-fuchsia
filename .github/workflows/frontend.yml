@@ -1,7 +1,7 @@
 name: Frontend
 
-# Lint, format, type-check and build the Svelte SPA. Runs only when the web module changes, so a
-# frontend-only edit doesn't spin up the (heavier) Java build.
+# Lint, format, type-check and build the Svelte SPA. Pushes are path-filtered; pull requests are not,
+# because this is a required check — a filtered-out PR would wait on it forever.
 on:
   push:
     branches: [main]
@@ -9,9 +9,6 @@ on:
       - "flink-fuchsia-web/**"
       - ".github/workflows/frontend.yml"
   pull_request:
-    paths:
-      - "flink-fuchsia-web/**"
-      - ".github/workflows/frontend.yml"
 
 permissions:
   contents: read
