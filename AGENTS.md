@@ -40,7 +40,8 @@ docker/                                    Images, built with the repo root as c
   demo/                                    FROM the above + demo job + entrypoint.sh (JM+TM in one container).
 ```
 
-Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`, version `0.1.1-SNAPSHOT`.
+Gradle multi-module; see `settings.gradle.kts`. Group `me.theseems`; the shared version lives in
+`gradle/libs.versions.toml`.
 
 ## Commands
 
@@ -50,7 +51,7 @@ All from the repo root unless noted.
 # Build every module jar (the core fat-jar bundles :flink-fuchsia-api + :flink-fuchsia-web).
 # The Svelte SPA is built automatically (:flink-fuchsia-web's buildFrontend → processResources) and packed into the jar.
 ./gradlew jar
-#   → flink-fuchsia-core/build/libs/flink-fuchsia-core-0.1.1-SNAPSHOT.jar  (the deployable UI jar)
+#   → flink-fuchsia-core/build/libs/flink-fuchsia-core-<version>.jar  (the deployable UI jar)
 #   → plugins/*/build/libs/*.jar                              (standalone drop-in plugins)
 
 # Frontend-only dev loop (hot reload). Vite serves on :5173 and proxies API calls to a running

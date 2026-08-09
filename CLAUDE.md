@@ -5,7 +5,7 @@ plugin-authoring guide live in **@AGENTS.md** — read that first; it is the sin
 
 ## Quick reference
 
-- **Build the deployable jar:** `./gradlew jar` → `flink-fuchsia-core/build/libs/flink-fuchsia-core-0.1.1-SNAPSHOT.jar`
+- **Build the deployable jar:** `./gradlew jar` → `flink-fuchsia-core/build/libs/flink-fuchsia-core-<version>.jar`
   (the Svelte SPA builds and packs automatically). To repackage after a manual `npm run build`:
   `./gradlew jar -x buildFrontend -x npmInstall`.
 - **Frontend dev loop:** `cd flink-fuchsia-web/frontend && npm run dev` (Vite on `:5173`, proxying API to a
