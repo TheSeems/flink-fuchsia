@@ -1,5 +1,5 @@
 <script lang="ts">
-  import flinkLogo from "../../assets/flink.svg";
+  import logo from "../../assets/logo.png";
   import type { ClusterOverview, Identity } from "$lib/types";
   import { activeLogsProvider } from "../../lib/plugins.svelte";
   import { isLinkView } from "$lib/plugin-view";
@@ -63,7 +63,7 @@
 <nav class="side" class:collapsed>
   <div class="head">
     <div class="brand">
-      <img class="mark" src={flinkLogo} alt="" width="22" height="22" />
+      <img class="mark" src={logo} alt="" width="22" height="22" />
       {#if !collapsed}<span class="word">Flink <b>Fuchsia</b></span>{/if}
     </div>
     <button class="toggle" onclick={ontoggle} title={collapsed ? "Expand" : "Collapse"} aria-label="Toggle sidebar">

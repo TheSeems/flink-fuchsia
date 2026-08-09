@@ -1,8 +1,14 @@
+<div align="center">
+
+<img src="docs/logo.png" alt="" width="132">
+
 # Flink Fuchsia
 
 [![Build](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/ci.yml)
 [![Frontend](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml/badge.svg)](https://github.com/TheSeems/flink-fuchsia/actions/workflows/frontend.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+</div>
 
 A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
 no Flink fork required.
