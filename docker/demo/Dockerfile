@@ -26,7 +26,8 @@ FROM ${BASE_IMAGE}
 
 LABEL org.opencontainers.image.title="Flink Fuchsia demo" \
       org.opencontainers.image.description="Single-container Flink session cluster with the Fuchsia dashboard and a demo job" \
-      org.opencontainers.image.source="https://github.com/TheSeems/flink-fuchsia"
+      org.opencontainers.image.source="https://github.com/TheSeems/flink-fuchsia" \
+      org.opencontainers.image.licenses="MIT"
 
 USER root
 # Staged, not installed: the entrypoint copies these into lib/ per the env toggles below.

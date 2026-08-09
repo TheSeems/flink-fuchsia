@@ -30,7 +30,8 @@ FROM ${FLINK_IMAGE}
 ARG FLINK_VERSION
 LABEL org.opencontainers.image.title="Flink Fuchsia" \
       org.opencontainers.image.description="Apache Flink ${FLINK_VERSION} with the Fuchsia authorization-aware dashboard" \
-      org.opencontainers.image.source="https://github.com/TheSeems/flink-fuchsia"
+      org.opencontainers.image.source="https://github.com/TheSeems/flink-fuchsia" \
+      org.opencontainers.image.licenses="MIT"
 
 USER root
 COPY --from=jars /src/flink-fuchsia-core/build/libs/flink-fuchsia-core-*.jar /opt/flink/lib/
