@@ -10,25 +10,25 @@
 
 </div>
 
-A modern, **authorization-aware reskin of the Apache Flink web dashboard** — shipped as drop-in JARs,
-no Flink fork required.
+**The Apache Flink dashboard, reskinned and extensible** — shipped as drop-in JARs, no Flink fork
+required.
 
 ![Live job graph](docs/screenshots/job-dag.png)
 
-Flink's built-in dashboard has no authentication or authorization: anyone who can reach the JobManager
-REST port can cancel jobs, trigger savepoints, and read everything. Drop the Fuchsia jar into a
-cluster's `lib/` and it installs a handler into the JobManager's existing Netty REST pipeline that
-gates every request through a pluggable authorizer, serves a Svelte UI that respects per-user
-permissions, and forwards allowed traffic to Flink's own REST API unchanged.
+A refreshed Svelte UI over Flink's own REST API, plus three extension seams: pluggable
+authorization, your own dashboard sections, and your own endpoints. Drop the jar into a cluster's
+`lib/` and it installs a handler into the JobManager's existing Netty REST pipeline — nothing in
+Flink is patched, and allowed traffic is forwarded to Flink's REST API unchanged.
 
 ## Highlights
 
-- **RBAC for Flink** — per-operation permissions (view / logs / cancel / stop / savepoint / rescale /
-  submit / admin), enforced at the gate.
-- **No fork, no sidecar** — registers via Flink's `InboundChannelHandlerFactory` SPI. Just JARs in `lib/`.
-- **Pluggable auth** — LDAP, OIDC/JWT, session cookie or OPA behind one dependency-free interface. A
-  token authorizer works out of the box.
+- **Modern UI** — a Svelte dashboard with live job-graph load coloring, light and dark themes.
+- **Pluggable authorization** — the gap Flink leaves open. Per-operation permissions (view / logs /
+  cancel / stop / savepoint / rescale / submit / admin) enforced at the gate, wired to LDAP,
+  OIDC/JWT, a session cookie or OPA through one dependency-free interface. Token auth out of the box.
 - **Extensible UI** — add dashboard sections at runtime from your own jar, no SPA rebuild.
+- **Extensible backend** — serve your own endpoints on the JobManager's REST port.
+- **No fork, no sidecar** — registers via Flink's `InboundChannelHandlerFactory` SPI. Just JARs in `lib/`.
 - **Lightweight** — Flink provides Netty/Jackson, so the jar stays ~260 KB.
 
 ## Screenshots

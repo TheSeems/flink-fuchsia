@@ -5,8 +5,8 @@ architecture changes.
 
 ## What Fuchsia is
 
-Fuchsia is a **no-fork reskin of the Apache Flink web dashboard that adds the authorization Flink
-lacks**. It ships as a small set of JARs you drop into a Flink cluster's `lib/` directory — no Flink
+Fuchsia is a **no-fork reskin of the Apache Flink web dashboard, extensible in both the UI and the
+backend**. It ships as a small set of JARs you drop into a Flink cluster's `lib/` directory — no Flink
 patch, no separate service. On startup it installs a handler into the JobManager's existing Netty
 REST pipeline that:
 
@@ -15,7 +15,8 @@ REST pipeline that:
 3. **Forwarding** allowed requests to Flink's own REST API unchanged — so the full Flink API stays
    available behind whatever auth you plug in.
 
-The differentiator is RBAC: authentication, per-operation permissions, and a UI that respects them.
+Three extension seams carry the pitch (see [Writing a plugin](#writing-a-plugin)): authorization
+first — RBAC is the gap Flink leaves open — then runtime UI sections and your own endpoints.
 
 ## Repository layout
 
