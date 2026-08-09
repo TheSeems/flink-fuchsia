@@ -1,10 +1,11 @@
 name: Images
 
-# Builds both images under docker/ and pushes them to GHCR: on a published release (stamped with its
-# tag), or manually (as `edge`).
+# Builds both images under docker/ and pushes them to GHCR: on a version tag (stamped with it), or
+# manually (as `edge`). Tag-driven rather than release-driven: a release created by CI's GITHUB_TOKEN
+# does not trigger further workflows.
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       publish:
@@ -17,8 +18,8 @@ permissions:
   packages: write
 
 env:
-  PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
-  RELEASE_TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  PUBLISH: ${{ github.ref_type == 'tag' || inputs.publish }}
+  RELEASE_TAG: ${{ (github.ref_type == 'tag' && github.ref_name) || '' }}
   FLINK_VERSION: "1.20.5"
   # Builds of this Flink line own the unqualified tags (`latest`, `0.2.2`).
   DEFAULT_FLINK_LINE: "1.20"
