@@ -168,9 +168,8 @@ Use this only for first-party pieces; third parties should prefer Seam 2 (no SPA
 
 ## Gotchas for agents
 
-- **Do not read or grep `.local/` or `.flink-src/`.** They are a full Flink distribution (~1 GB) and
-  vendored Flink sources (~280 MB), kept locally for manual testing/reference and **git-ignored**. They
-  will blow up search results and context.
+- **Don't read or grep git-ignored working directories.** A local Flink distribution or vendored Flink
+  sources run to gigabytes and will blow up search results and context.
 - `flink-fuchsia-web/src/main/resources/web/` is **generated** by the frontend build — never hand-edit it;
   it's git-ignored.
 - Flink REST casing trap: `/jobs/overview` returns `tasks` with **lower-case** state keys
