@@ -1,9 +1,9 @@
 # One-container demo: the flink-fuchsia image + JobManager, TaskManager and a demo job.
-#   docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia:1.20 .   # context = repo root
-#   docker build -f docker/demo/Dockerfile --build-arg BASE_IMAGE=flink-fuchsia:1.20 -t flink-fuchsia:demo .
-#   docker run --rm -p 8081:8081 flink-fuchsia:demo
+#   docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia .            # context = repo root
+#   docker build -f docker/demo/Dockerfile --build-arg BASE_IMAGE=flink-fuchsia -t flink-fuchsia-demo .
+#   docker run --rm -p 8081:8081 flink-fuchsia-demo
 
-ARG BASE_IMAGE=ghcr.io/theseems/flink-fuchsia:1.20
+ARG BASE_IMAGE=ghcr.io/theseems/flink-fuchsia:latest-flink1.20
 
 # The core jar (and the SPA with it) is already in the base image, so no Node toolchain here.
 FROM eclipse-temurin:21-jdk AS jars

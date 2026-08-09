@@ -1,9 +1,9 @@
 # The official flink image with the Fuchsia jar in lib/ — everything else is the base image's.
-#   docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia:1.20 .   # context = repo root
-#   docker run --rm -p 8081:8081 flink-fuchsia:1.20 jobmanager
+#   docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia .   # context = repo root
+#   docker run --rm -p 8081:8081 flink-fuchsia jobmanager
 
-ARG FLINK_VERSION=1.20.3
-ARG FLINK_IMAGE=flink:1.20.3-scala_2.12-java17
+ARG FLINK_VERSION=1.20.5
+ARG FLINK_IMAGE=flink:1.20.5-scala_2.12-java17
 
 # Separate stage so the Java stage needs no Node toolchain.
 FROM node:20-bookworm-slim AS frontend

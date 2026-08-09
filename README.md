@@ -45,11 +45,11 @@ docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia-demo
 ```
 
 Open <http://localhost:8081>; add `-e FUCHSIA_AUTH=token` to see the authorization gate instead of the
-wide-open demo default. For a real cluster, `ghcr.io/theseems/flink-fuchsia:1.20` is the official
+wide-open demo default. For a real cluster, `ghcr.io/theseems/flink-fuchsia` is the official
 `flink` image with Fuchsia in `lib/` — same entrypoint and commands:
 
 ```bash
-docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia:1.20 jobmanager
+docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia jobmanager
 ```
 
 Both are built from [`docker/`](docker/README.md).

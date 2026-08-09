@@ -7,6 +7,21 @@ Both build with the repo root as context.
 | [`flink-fuchsia/`](flink-fuchsia/Dockerfile) | `ghcr.io/theseems/flink-fuchsia`      | The official `flink` image + the Fuchsia jar in `lib/`. Drop-in: same entrypoint, commands and config handling. |
 | [`demo/`](demo/Dockerfile)                   | `ghcr.io/theseems/flink-fuchsia-demo` | That image plus a JobManager + TaskManager in one container and an auto-submitted demo job. |
 
+## Tags
+
+Both images carry the Fuchsia version and the Flink version it was built against, following the
+`<version>-<variant>` convention of the [Flink](https://hub.docker.com/_/flink) and
+[Airflow](https://airflow.apache.org/docs/docker-stack/index.html) images:
+
+| Tag                | Moves? | Points at                                          |
+|--------------------|--------|-----------------------------------------------------|
+| `0.2.2-flink1.20.5`| no     | Exactly one build. Pin this in production.          |
+| `0.2.2-flink1.20`  | yes    | That release, rebuilt on newer Flink 1.20 patches.  |
+| `latest-flink1.20` | yes    | Newest release on the Flink 1.20 line.              |
+| `0.2.2`            | no     | That release on the default Flink line.             |
+| `latest`           | yes    | Newest release on the default Flink line.           |
+| `edge`             | yes    | Last manual build off `main` — unreleased.          |
+
 ## Demo
 
 ```bash
@@ -37,8 +52,8 @@ Behaves exactly like the official `flink` image — `FLINK_PROPERTIES`, `standal
 `history-server`, mounted `conf/` and existing compose/k8s manifests all keep working:
 
 ```bash
-docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia:1.20 jobmanager
-docker run --rm ghcr.io/theseems/flink-fuchsia:1.20 taskmanager
+docker run --rm -p 8081:8081 ghcr.io/theseems/flink-fuchsia:latest-flink1.20 jobmanager
+docker run --rm ghcr.io/theseems/flink-fuchsia:latest-flink1.20 taskmanager
 ```
 
 It ships the built-in token authorizer (anonymous read-only; the JobManager log prints a per-session
@@ -47,12 +62,12 @@ admin token) — put your own `FuchsiaAuthorizer` jar in `lib/` to replace it.
 ## Building
 
 ```bash
-docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia:1.20 .
-docker build -f docker/demo/Dockerfile --build-arg BASE_IMAGE=flink-fuchsia:1.20 -t flink-fuchsia:demo .
+docker build -f docker/flink-fuchsia/Dockerfile -t flink-fuchsia .
+docker build -f docker/demo/Dockerfile --build-arg BASE_IMAGE=flink-fuchsia -t flink-fuchsia-demo .
 ```
 
-Other Flink patch releases: `--build-arg FLINK_IMAGE=flink:1.20.2-scala_2.12-java17
---build-arg FLINK_VERSION=1.20.2`. A Flink line that needs different wiring gets its own directory
+Other Flink releases: `--build-arg FLINK_IMAGE=flink:1.20.4-scala_2.12-java17 --build-arg
+FLINK_VERSION=1.20.4`. A Flink line that needs different wiring gets its own directory
 next to `flink-fuchsia/`.
 
 `podman` works the same, except it ignores `HEALTHCHECK` unless you pass `--format docker`.

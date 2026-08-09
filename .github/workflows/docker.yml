@@ -1,7 +1,7 @@
 name: Images
 
 # Builds both images under docker/ and pushes them to GHCR: on a published release (stamped with its
-# tag), or manually.
+# tag), or manually (as `edge`).
 on:
   release:
     types: [published]
@@ -18,9 +18,10 @@ permissions:
 
 env:
   PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
-  VERSION: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
-  FLINK_VERSION: "1.20.3"
-  FLINK_LINE: "1.20"
+  RELEASE_TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
+  FLINK_VERSION: "1.20.5"
+  # Builds of this Flink line own the unqualified tags (`latest`, `0.2.2`).
+  DEFAULT_FLINK_LINE: "1.20"
   BASE_IMAGE: ghcr.io/theseems/flink-fuchsia
   DEMO_IMAGE: ghcr.io/theseems/flink-fuchsia-demo
 
@@ -37,24 +38,51 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # <version>-flink<x.y.z> is immutable; everything else floats. Unreleased builds are `edge`
+      # and never touch the `latest*` tags.
+      - name: Resolve tags
+        run: |
+          line="${FLINK_VERSION%.*}"
+          version="${RELEASE_TAG#v}"
+          tags=()
+          if [ -n "$version" ]; then
+            tags+=("$version-flink$FLINK_VERSION" "$version-flink$line" "latest-flink$line")
+            [ "$line" = "$DEFAULT_FLINK_LINE" ] && tags+=("$version" latest)
+          else
+            version=edge
+            tags+=("edge-flink$FLINK_VERSION" "edge-flink$line")
+            [ "$line" = "$DEFAULT_FLINK_LINE" ] && tags+=(edge)
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "TAGS=${tags[*]}" >> "$GITHUB_ENV"
+          echo "Tagging: ${tags[*]}"
+
       # Plain docker build, not buildx: the demo image builds FROM the one above, and buildx's
       # container driver can't see images in the local daemon.
       - name: Build flink-fuchsia
         run: |
+          args=()
+          for t in $TAGS; do args+=(-t "$BASE_IMAGE:$t"); done
           docker build -f docker/flink-fuchsia/Dockerfile \
             --build-arg "FLINK_VERSION=${FLINK_VERSION}" \
             --build-arg "FLINK_IMAGE=flink:${FLINK_VERSION}-scala_2.12-java17" \
-            -t "${BASE_IMAGE}:${FLINK_LINE}" -t "${BASE_IMAGE}:${FLINK_VERSION}" .
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            "${args[@]}" .
 
       - name: Build demo
         run: |
+          args=()
+          for t in $TAGS; do args+=(-t "$DEMO_IMAGE:$t"); done
           docker build -f docker/demo/Dockerfile \
-            --build-arg "BASE_IMAGE=${BASE_IMAGE}:${FLINK_LINE}" \
-            -t "${DEMO_IMAGE}:latest" -t "${DEMO_IMAGE}:${FLINK_LINE}" .
+            --build-arg "BASE_IMAGE=$BASE_IMAGE:$VERSION-flink$FLINK_VERSION" \
+            --label "org.opencontainers.image.version=${VERSION}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            "${args[@]}" .
 
       - name: Smoke test the demo image
         run: |
-          docker run -d --name demo -p 8081:8081 "${DEMO_IMAGE}:latest"
+          docker run -d --name demo -p 8081:8081 "$DEMO_IMAGE:$VERSION-flink$FLINK_VERSION"
           for _ in $(seq 1 60); do
             curl -fsS http://localhost:8081/config > /dev/null 2>&1 && break
             sleep 3
@@ -66,15 +94,7 @@ jobs:
       - name: Push
         if: env.PUBLISH == 'true'
         run: |
-          docker push "${BASE_IMAGE}:${FLINK_LINE}"
-          docker push "${BASE_IMAGE}:${FLINK_VERSION}"
-          docker push "${DEMO_IMAGE}:latest"
-          docker push "${DEMO_IMAGE}:${FLINK_LINE}"
-          # Released (or tag-ref) builds also get an immutable Fuchsia-version tag.
-          if [ -n "${VERSION}" ]; then
-            v="${VERSION#v}"
-            docker tag "${BASE_IMAGE}:${FLINK_LINE}" "${BASE_IMAGE}:${FLINK_VERSION}-${v}"
-            docker tag "${DEMO_IMAGE}:latest" "${DEMO_IMAGE}:${v}"
-            docker push "${BASE_IMAGE}:${FLINK_VERSION}-${v}"
-            docker push "${DEMO_IMAGE}:${v}"
-          fi
+          for t in $TAGS; do
+            docker push "$BASE_IMAGE:$t"
+            docker push "$DEMO_IMAGE:$t"
+          done
