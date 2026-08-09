@@ -104,8 +104,18 @@ flowchart TD
 
 ## Writing plugins
 
-Three extension seams — custom **authorization**, runtime **UI extensions**, and built-in frontend
-modules — are documented with step-by-step recipes in **[AGENTS.md](./AGENTS.md#writing-a-plugin)**.
+Three extension seams, all shipped as a jar in `lib/`: **authorization** (`FuchsiaAuthorizer`),
+**dashboard sections** (`FuchsiaServerPlugin` — your assets, served at runtime, no SPA rebuild), and
+**endpoints** (your own HTTP on the JobManager's REST port). A whole new section is this much:
+
+```js
+window.Fuchsia.registerPlugin({
+  id: "example", label: "Example", icon: "plugin", order: 10,
+  view: { src: new URL("index.html", import.meta.url).href },
+});
+```
+
+Step-by-step recipes for each seam: **[docs/plugins.md](docs/plugins.md)**.
 
 ## License
 
