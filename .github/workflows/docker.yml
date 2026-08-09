@@ -1,8 +1,10 @@
 name: Images
 
-# Builds both images under docker/ and pushes them to GHCR. Manual only (Run workflow); pick a tag
-# ref to also stamp the images with that version.
+# Builds both images under docker/ and pushes them to GHCR: on a published release (stamped with its
+# tag), or manually.
 on:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       publish:
@@ -15,7 +17,8 @@ permissions:
   packages: write
 
 env:
-  PUBLISH: ${{ inputs.publish }}
+  PUBLISH: ${{ github.event_name == 'release' || inputs.publish }}
+  VERSION: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
   FLINK_VERSION: "1.20.3"
   FLINK_LINE: "1.20"
   BASE_IMAGE: ghcr.io/theseems/flink-fuchsia
@@ -67,9 +70,9 @@ jobs:
           docker push "${BASE_IMAGE}:${FLINK_VERSION}"
           docker push "${DEMO_IMAGE}:latest"
           docker push "${DEMO_IMAGE}:${FLINK_LINE}"
-          # A v* tag also gets an immutable Fuchsia-version tag.
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            v="${GITHUB_REF_NAME#v}"
+          # Released (or tag-ref) builds also get an immutable Fuchsia-version tag.
+          if [ -n "${VERSION}" ]; then
+            v="${VERSION#v}"
             docker tag "${BASE_IMAGE}:${FLINK_LINE}" "${BASE_IMAGE}:${FLINK_VERSION}-${v}"
             docker tag "${DEMO_IMAGE}:latest" "${DEMO_IMAGE}:${v}"
             docker push "${BASE_IMAGE}:${FLINK_VERSION}-${v}"
